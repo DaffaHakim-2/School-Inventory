@@ -7,7 +7,7 @@
         </p>
     </div>
 
-    <form method="POST" action="{{ route('register') }}">
+    <form method="POST" action="{{ route('register') }}" novalidate>
         @csrf
 
         {{-- Nama Lengkap --}}

@@ -50,38 +50,112 @@
                 </ul>
 
                 <!-- Informasi Pengguna dan Pengaturan Tema -->
-                <ul class="navbar-nav ms-auto">
 
-                    <!-- Tombol Pengubah Tema -->
-                    <li class="nav-item d-flex align-items-center me-3">
-                        <button type="button" id="theme-toggle" class="btn btn-outline-secondary btn-sm"
-                            title="Ganti tema">
+<!-- Dropdown Profil Pengguna -->
+<ul class="navbar-nav ms-auto">
 
-                            <i id="theme-icon" class="bi bi-moon-stars"></i>
+    <li class="nav-item dropdown">
 
-                            <span id="theme-label" class="ms-1 d-none d-md-inline">
-                                Dark Mode
-                            </span>
-                        </button>
-                    </li>
-                    <li class="nav-item d-flex align-items-center me-3">
-                        <span class="text-secondary">
-                            {{ auth()->user()->name }}
-                        </span>
-                    </li>
+        <!-- Tombol Dropdown -->
+        <button
+            class="nav-link dropdown-toggle d-flex align-items-center gap-2"
+            type="button"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+            style="border: none; background: transparent;"
+        >
 
-                    <li class="nav-item">
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
+            <!-- Foto Profil -->
+            @if (auth()->user()->profile_photo_path)
+                <img
+                    src="{{ asset('storage/' . auth()->user()->profile_photo_path) }}"
+                    alt="Foto Profil"
+                    class="rounded-circle"
+                    style="width: 36px; height: 36px; object-fit: cover;"
+                >
+            @else
+                <span
+                    class="rounded-circle bg-secondary d-inline-flex align-items-center justify-content-center"
+                    style="width: 36px; height: 36px;"
+                >
+                    <i class="bi bi-person-fill text-white"></i>
+                </span>
+            @endif
 
-                            <button type="submit" class="btn btn-outline-danger btn-sm">
-                                <i class="bi bi-box-arrow-right me-1"></i>
-                                Logout
-                            </button>
-                        </form>
-                    </li>
+            <!-- Nama Pengguna -->
+            <span class="d-none d-md-inline">
+                {{ auth()->user()->name }}
+            </span>
 
-                </ul>
+        </button>
+
+        <!-- Isi Dropdown -->
+        <ul class="dropdown-menu dropdown-menu-end shadow">
+
+            <!-- Informasi Akun -->
+            <li>
+                <div class="dropdown-item-text">
+                    <div class="fw-semibold">
+                        {{ auth()->user()->name }}
+                    </div>
+
+                    <small class="text-muted">
+                        {{ auth()->user()->email }}
+                    </small>
+                </div>
+            </li>
+
+            <li>
+                <hr class="dropdown-divider">
+            </li>
+
+            <!-- Settings -->
+            <li>
+                <a class="dropdown-item" href="{{ route('profile.edit') }}">
+                    <i class="bi bi-gear me-2"></i>
+                    Settings
+                </a>
+            </li>
+
+            <li>
+                <hr class="dropdown-divider">
+            </li>
+
+            <!-- Pengaturan Tema -->
+            <li>
+                <button
+                    type="button"
+                    id="theme-toggle"
+                    class="dropdown-item"
+                    title="Ganti tema"
+                >
+                    <i id="theme-icon" class="bi bi-moon-stars me-2"></i>
+                    <span id="theme-label">Dark Mode</span>
+                </button>
+            </li>
+
+            <li>
+                <hr class="dropdown-divider">
+            </li>
+
+            <!-- Logout -->
+            <li>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+
+                    <button type="submit" class="dropdown-item text-danger">
+                        <i class="bi bi-box-arrow-right me-2"></i>
+                        Logout
+                    </button>
+                </form>
+            </li>
+
+        </ul>
+
+    </li>
+
+</ul>
+
 
             </div>
         </nav>

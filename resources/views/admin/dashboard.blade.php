@@ -6,13 +6,30 @@
 
 @section('content')
 
-<!-- Sambutan -->
-<div class="mb-4">
-    <h5>Selamat datang, {{ auth()->user()->name }}!</h5>
-    <p class="text-secondary">
-        Berikut ringkasan informasi inventaris sekolah saat ini.
-    </p>
+
+<!-- Sambutan dan Profil Admin -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex align-items-center gap-3">
+            <div>
+                <span class="badge text-bg-primary mb-2">
+                    <i class="bi bi-shield-check me-1"></i>
+                    Administrator
+                </span>
+
+                <h5 class="fw-bold mb-1">
+                    Selamat datang, {{ auth()->user()->name }}!
+                </h5>
+
+                <p class="text-body-secondary mb-0">
+                    Berikut ringkasan informasi inventaris sekolah saat ini.
+                </p>
+            </div>
+
+        </div>
+    </div>
 </div>
+
 
 <!-- Kartu Statistik -->
 <div class="row">

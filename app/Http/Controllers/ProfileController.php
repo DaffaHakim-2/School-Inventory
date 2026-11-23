@@ -7,12 +7,13 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
 {
     /**
-     * Display the user's profile form.
+     * Menampilkan halaman profil pengguna.
      */
     public function edit(Request $request): View
     {
@@ -22,39 +23,68 @@ class ProfileController extends Controller
     }
 
     /**
-     * Update the user's profile information.
+     * Memperbarui informasi profil pengguna.
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        $request->user()->fill($request->validated());
+        $user = $request->user();
 
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
+        $validated = $request->validated();
+
+        // Gabungkan nama depan dan nama belakang.
+        $fullName = trim(
+            $validated['first_name'] . ' ' . $validated['last_name']
+        );
+
+        // Periksa apakah email berubah.
+        if ($user->email !== $validated['email']) {
+            $user->email_verified_at = null;
         }
 
-        $request->user()->save();
+        // Siapkan data profil.
+        $user->first_name = $validated['first_name'];
+        $user->last_name = $validated['last_name'];
+        $user->name = $fullName;
+        $user->birthday = $validated['birthday'] ?? null;
+        $user->gender = $validated['gender'] ?? null;
+        $user->email = $validated['email'];
 
-        return Redirect::route('profile.edit')->with('status', 'profile-updated');
+        // Simpan foto baru jika pengguna mengunggahnya.
+        if ($request->hasFile('profile_photo')) {
+            $oldPhoto = $user->profile_photo_path;
+
+            $newPhoto = $request->file('profile_photo')
+                ->store('profile-photos', 'public');
+
+            if (!$newPhoto) {
+                return Redirect::route('profile.edit')
+                    ->with('error', 'Foto profil gagal disimpan.');
+            }
+
+            $user->profile_photo_path = $newPhoto;
+
+            // Simpan perubahan profil terlebih dahulu.
+            $user->save();
+
+            // Hapus foto lama setelah penyimpanan berhasil.
+            if ($oldPhoto) {
+                Storage::disk('public')->delete($oldPhoto);
+            }
+        } else {
+            $user->save();
+        }
+
+        return Redirect::route('profile.edit')
+            ->with('success', 'Profil berhasil diperbarui.');
     }
 
     /**
-     * Delete the user's account.
+     * Method destroy dipertahankan untuk kompatibilitas Breeze.
+     *
+     * Penghapusan akun tidak disediakan melalui halaman profil.
      */
     public function destroy(Request $request): RedirectResponse
     {
-        $request->validateWithBag('userDeletion', [
-            'password' => ['required', 'current_password'],
-        ]);
-
-        $user = $request->user();
-
-        Auth::logout();
-
-        $user->delete();
-
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
-
-        return Redirect::to('/');
+        abort(403, 'Penghapusan akun tidak tersedia melalui halaman profil.');
     }
 }

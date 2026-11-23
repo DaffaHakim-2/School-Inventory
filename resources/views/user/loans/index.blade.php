@@ -1,166 +1,283 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            Riwayat Peminjaman Saya
-        </h2>
-    </x-slot>
 
-    <div class="py-6">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+@extends('layouts.user')
 
-            <div class="bg-white shadow-sm sm:rounded-lg p-6">
+@section('title', 'Riwayat Peminjaman')
 
-                {{-- Notifikasi --}}
-                @if (session('success'))
-                <div class="mb-4 p-4 bg-green-50 text-green-700 rounded-lg">
-                    {{ session('success') }}
-                </div>
-                @endif
+@section('page-heading', 'Riwayat Peminjaman')
 
-                {{-- Header tabel --}}
-                <div class="flex justify-between items-center mb-6">
+@section('content')
+
+@php
+    $statusLabels = [
+        'pending' => 'Menunggu Persetujuan',
+        'approved' => 'Disetujui',
+        'rejected' => 'Ditolak',
+        'partially_issued' => 'Sebagian Diserahkan',
+        'borrowed' => 'Sedang Dipinjam',
+        'partially_returned' => 'Sebagian Dikembalikan',
+        'returned' => 'Sudah Dikembalikan',
+        'cancelled' => 'Dibatalkan',
+    ];
+
+    $statusColors = [
+        'pending' => 'warning',
+        'approved' => 'primary',
+        'rejected' => 'danger',
+        'partially_issued' => 'info',
+        'borrowed' => 'primary',
+        'partially_returned' => 'warning',
+        'returned' => 'success',
+        'cancelled' => 'secondary',
+    ];
+
+    $statusIcons = [
+        'pending' => 'bi-clock-history',
+        'approved' => 'bi-check-circle',
+        'rejected' => 'bi-x-circle',
+        'partially_issued' => 'bi-box-seam',
+        'borrowed' => 'bi-box-arrow-up-right',
+        'partially_returned' => 'bi-arrow-return-left',
+        'returned' => 'bi-check2-all',
+        'cancelled' => 'bi-slash-circle',
+    ];
+@endphp
+
+{{-- Notifikasi --}}
+@if (session('success'))
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>
+        {{ session('success') }}
+
+        <button type="button" class="btn-close" data-bs-dismiss="alert"
+            aria-label="Tutup"></button>
+    </div>
+@endif
+
+@if (session('error'))
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-circle-fill me-2"></i>
+        {{ session('error') }}
+
+        <button type="button" class="btn-close" data-bs-dismiss="alert"
+            aria-label="Tutup"></button>
+    </div>
+@endif
+
+{{-- Header halaman --}}
+<div class="row align-items-center mb-4">
+    <div class="col-md-8">
+        <h5 class="fw-bold mb-1">Daftar Pengajuan Saya</h5>
+        <p class="text-secondary mb-0">
+            Pantau status dan riwayat pengajuan peminjaman barang.
+        </p>
+    </div>
+
+    <div class="col-md-4 text-md-end mt-3 mt-md-0">
+        <a href="{{ route('user.loans.create') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1"></i>
+            Ajukan Peminjaman
+        </a>
+    </div>
+</div>
+
+{{-- Ringkasan --}}
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <h3 class="text-lg font-semibold text-gray-800">
-                            Daftar Pengajuan
-                        </h3>
-                        <p class="text-sm text-gray-500">
-                            Daftar seluruh pengajuan peminjaman yang pernah kamu buat.
-                        </p>
+                        <p class="text-secondary small mb-1">Total Pengajuan</p>
+                        <h4 class="fw-bold mb-0">{{ $loans->total() }}</h4>
                     </div>
+                    <div class="rounded-3 bg-primary-subtle text-primary p-3">
+                        <i class="bi bi-clipboard-data fs-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-                    <a href="{{ route('user.loans.create') }}" class="px-4 py-2 bg-blue-600 text-white rounded-lg
-                              hover:bg-blue-700">
-                        + Ajukan Peminjaman
-                    </a>
+    <div class="col-6 col-lg-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-secondary small mb-1">Menunggu</p>
+                        <h4 class="fw-bold mb-0">
+                            {{ $loans->getCollection()->where('status', 'pending')->count() }}
+                        </h4>
+                    </div>
+                    <div class="rounded-3 bg-warning-subtle text-warning p-3">
+                        <i class="bi bi-clock-history fs-4"></i>
+                    </div>
+                </div>
+                <small class="text-secondary">Pada halaman ini</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-secondary small mb-1">Sedang Dipinjam</p>
+                        <h4 class="fw-bold mb-0">
+                            {{ $loans->getCollection()->whereIn('status', ['borrowed', 'partially_issued', 'partially_returned'])->count() }}
+                        </h4>
+                    </div>
+                    <div class="rounded-3 bg-info-subtle text-info p-3">
+                        <i class="bi bi-box-seam fs-4"></i>
+                    </div>
+                </div>
+                <small class="text-secondary">Pada halaman ini</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-secondary small mb-1">Selesai</p>
+                        <h4 class="fw-bold mb-0">
+                            {{ $loans->getCollection()->where('status', 'returned')->count() }}
+                        </h4>
+                    </div>
+                    <div class="rounded-3 bg-success-subtle text-success p-3">
+                        <i class="bi bi-check-circle fs-4"></i>
+                    </div>
+                </div>
+                <small class="text-secondary">Pada halaman ini</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{-- Tabel riwayat --}}
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-body py-3">
+        <div class="d-flex align-items-center">
+            <i class="bi bi-list-ul text-primary fs-5 me-2"></i>
+            <h5 class="card-title fw-bold mb-0">Riwayat Pengajuan</h5>
+        </div>
+    </div>
+
+    <div class="card-body p-0">
+
+        @if ($loans->isEmpty())
+            <div class="text-center py-5 px-3">
+                <div class="mb-3">
+                    <i class="bi bi-clipboard-x text-secondary"
+                        style="font-size: 3.5rem;"></i>
                 </div>
 
-                @if ($loans->isEmpty())
-                <div class="text-center py-10">
-                    <p class="text-gray-500 mb-4">
-                        Kamu belum memiliki riwayat peminjaman.
-                    </p>
+                <h5 class="fw-bold">Belum Ada Riwayat Peminjaman</h5>
 
-                    <a href="{{ route('user.loans.create') }}" class="text-blue-600 hover:underline">
-                        Buat pengajuan pertama
-                    </a>
-                </div>
-                @else
-                <div class="overflow-x-auto">
-                    <table class="min-w-full divide-y divide-gray-200">
+                <p class="text-secondary mb-4">
+                    Kamu belum pernah mengajukan peminjaman barang.
+                    Silakan buat pengajuan pertama.
+                </p>
 
-                        <thead class="bg-gray-50">
+                <a href="{{ route('user.loans.create') }}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle me-1"></i>
+                    Buat Pengajuan
+                </a>
+            </div>
+        @else
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-3" style="width: 65px;">No.</th>
+                            <th>Kode Peminjaman</th>
+                            <th>Tanggal Peminjaman</th>
+                            <th>Rencana Pengembalian</th>
+                            <th class="text-center">Jenis Barang</th>
+                            <th>Status</th>
+                            <th class="text-center pe-3">Aksi</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach ($loans as $index => $loan)
+                            @php
+                                $status = $loan->status;
+                                $color = $statusColors[$status] ?? 'secondary';
+                                $label = $statusLabels[$status] ?? $status;
+                                $icon = $statusIcons[$status] ?? 'bi-question-circle';
+                            @endphp
+
                             <tr>
-                                <th class="px-4 py-3 text-left text-xs
-                                               font-medium text-gray-500 uppercase">
-                                    No.
-                                </th>
-
-                                <th class="px-4 py-3 text-left text-xs
-                                               font-medium text-gray-500 uppercase">
-                                    Kode Peminjaman
-                                </th>
-
-                                <th class="px-4 py-3 text-left text-xs
-                                               font-medium text-gray-500 uppercase">
-                                    Tanggal Peminjaman
-                                </th>
-
-                                <th class="px-4 py-3 text-left text-xs
-                                               font-medium text-gray-500 uppercase">
-                                    Rencana Pengembalian
-                                </th>
-
-                                <th class="px-4 py-3 text-left text-xs
-                                               font-medium text-gray-500 uppercase">
-                                    Jumlah Jenis Barang
-                                </th>
-
-                                <th class="px-4 py-3 text-left text-xs
-                                               font-medium text-gray-500 uppercase">
-                                    Status
-                                </th>
-
-                                <th class="px-4 py-3 text-center text-xs
-                                               font-medium text-gray-500 uppercase">
-                                    Aksi
-                                </th>
-                            </tr>
-                        </thead>
-
-                        <tbody class="bg-white divide-y divide-gray-200">
-                            @foreach ($loans as $index => $loan)
-                            <tr>
-                                <td class="px-4 py-3 text-sm text-gray-700">
+                                <td class="ps-3 text-secondary">
                                     {{ $loans->firstItem() + $index }}
                                 </td>
 
-                                <td class="px-4 py-3 text-sm font-medium
-                                                   text-gray-900">
-                                    {{ $loan->loan_code }}
-                                </td>
-
-                                <td class="px-4 py-3 text-sm text-gray-700">
-                                    {{ $loan->loan_date->format('d-m-Y') }}
-                                </td>
-
-                                <td class="px-4 py-3 text-sm text-gray-700">
-                                    {{ $loan->planned_return_date->format('d-m-Y') }}
-                                </td>
-
-                                <td class="px-4 py-3 text-sm text-gray-700">
-                                    {{ $loan->details_count }} jenis barang
-                                </td>
-
-                                <td class="px-4 py-3 text-sm">
-                                    @php
-                                    $statusClasses = [
-                                    'pending' => 'bg-yellow-100 text-yellow-800',
-                                    'approved' => 'bg-blue-100 text-blue-800',
-                                    'rejected' => 'bg-red-100 text-red-800',
-                                    'partially_issued' => 'bg-indigo-100 text-indigo-800',
-                                    'borrowed' => 'bg-purple-100 text-purple-800',
-                                    'partially_returned' => 'bg-orange-100 text-orange-800',
-                                    'returned' => 'bg-green-100 text-green-800',
-                                    'cancelled' => 'bg-gray-100 text-gray-800',
-                                    ];
-
-                                    $statusLabels = [
-                                    'pending' => 'Menunggu',
-                                    'approved' => 'Disetujui',
-                                    'rejected' => 'Ditolak',
-                                    'partially_issued' => 'Sebagian Diserahkan',
-                                    'borrowed' => 'Dipinjam',
-                                    'partially_returned' => 'Sebagian Dikembalikan',
-                                    'returned' => 'Dikembalikan',
-                                    'cancelled' => 'Dibatalkan',
-                                    ];
-                                    @endphp
-
-                                    <span class="px-2 py-1 rounded-full text-xs font-semibold
-                                                {{ $statusClasses[$loan->status] ?? 'bg-gray-100 text-gray-800' }}">
-                                        {{ $statusLabels[$loan->status] ?? $loan->status }}
+                                <td>
+                                    <span class="fw-semibold">
+                                        {{ $loan->loan_code }}
                                     </span>
                                 </td>
 
-                                <td class="px-4 py-3 text-center">
-                                    <a href="{{ route('user.loans.show', $loan) }}" class="text-blue-600 hover:text-blue-800
-                                                      font-medium text-sm">
+                                <td>
+                                    <span class="text-nowrap">
+                                        <i class="bi bi-calendar3 text-secondary me-1"></i>
+                                        {{ $loan->loan_date->format('d-m-Y') }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="text-nowrap">
+                                        <i class="bi bi-calendar-check text-secondary me-1"></i>
+                                        {{ $loan->planned_return_date->format('d-m-Y') }}
+                                    </span>
+                                </td>
+
+                                <td class="text-center">
+                                    <span class="badge text-bg-light border">
+                                        {{ $loan->details_count }} jenis
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="badge text-bg-{{ $color }}">
+                                        <i class="bi {{ $icon }} me-1"></i>
+                                        {{ $label }}
+                                    </span>
+                                </td>
+
+                                <td class="text-center pe-3">
+                                    <a href="{{ route('user.loans.show', $loan) }}"
+                                        class="btn btn-sm btn-outline-primary"
+                                        title="Lihat detail">
+                                        <i class="bi bi-eye me-1"></i>
                                         Detail
                                     </a>
                                 </td>
                             </tr>
-                            @endforeach
-                        </tbody>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div> 
 
-                    </table>
-                </div>
+            {{-- Pagination --}}
+            <div class="card-footer bg-body border-top py-3">
+                <div class="d-flex flex-column flex-md-row justify-content-between
+                    align-items-center gap-2">
 
-                <div class="mt-5">
+                    <small class="text-secondary">
+                        Menampilkan {{ $loans->firstItem() }}–{{ $loans->lastItem() }}
+                        dari {{ $loans->total() }} pengajuan
+                    </small>
+
                     {{ $loans->links() }}
                 </div>
-                @endif
-
             </div>
-        </div>
+        @endif
+
     </div>
-</x-app-layout>
+</div>
+
+@endsection

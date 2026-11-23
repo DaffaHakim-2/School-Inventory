@@ -1,63 +1,71 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\Auth;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules;
 
 class StoreUserRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->role === 'admin';
+        return true;
     }
 
     public function rules(): array
     {
         return [
-            'name' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-
+            'name' => ['required', 'string', 'max:255'],
             'email' => [
                 'required',
+                'string',
+                'lowercase',
                 'email',
                 'max:255',
                 'unique:users,email',
             ],
-
-            'role' => [
-                'required',
-                Rule::in(['admin', 'user']),
-            ],
-
             'password' => [
                 'required',
-                'string',
-                'min:8',
                 'confirmed',
+                Rules\Password::defaults(),
             ],
         ];
     }
 
+    /**
+     * Pesan validasi dalam bahasa Indonesia.
+     */
     public function messages(): array
     {
         return [
-            'name.required' => 'Nama pengguna wajib diisi.',
-            'name.max' => 'Nama maksimal 255 karakter.',
+            // Nama
+            'name.required' => 'Nama lengkap wajib diisi.',
+            'name.string' => 'Nama lengkap harus berupa teks.',
+            'name.max' => 'Nama lengkap maksimal 255 karakter.',
 
-            'email.required' => 'Email wajib diisi.',
-            'email.email' => 'Format email tidak valid.',
-            'email.unique' => 'Email sudah digunakan.',
+            // Email
+            'email.required' => 'Alamat email wajib diisi.',
+            'email.string' => 'Alamat email tidak valid.',
+            'email.lowercase' => 'Alamat email harus menggunakan huruf kecil.',
+            'email.email' => 'Format alamat email tidak valid.',
+            'email.max' => 'Alamat email maksimal 255 karakter.',
+            'email.unique' => 'Alamat email sudah terdaftar. Gunakan email lain.',
 
-            'role.required' => 'Role pengguna wajib dipilih.',
-            'role.in' => 'Role hanya boleh Admin atau User.',
-
+            // Password
             'password.required' => 'Password wajib diisi.',
-            'password.min' => 'Password minimal 8 karakter.',
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
+        ];
+    }
+
+    /**
+     * Nama atribut dalam bahasa Indonesia.
+     */
+    public function attributes(): array
+    {
+        return [
+            'name' => 'nama lengkap',
+            'email' => 'alamat email',
+            'password' => 'password',
         ];
     }
 }

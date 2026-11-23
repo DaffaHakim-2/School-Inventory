@@ -11,22 +11,37 @@ class User extends Authenticatable
 {
     use HasFactory, Notifiable;
 
+    /**
+     * Kolom yang dapat diisi secara mass assignment.
+     */
     protected $fillable = [
         'name',
+        'first_name',
+        'last_name',
+        'birthday',
+        'gender',
+        'profile_photo_path',
         'email',
         'password',
         'role',
     ];
 
+    /**
+     * Kolom yang disembunyikan ketika model diubah menjadi array atau JSON.
+     */
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
+    /**
+     * Konversi tipe data atribut.
+     */
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
+            'birthday' => 'date',
             'password' => 'hashed',
         ];
     }
