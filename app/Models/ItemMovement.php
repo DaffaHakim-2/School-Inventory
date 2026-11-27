@@ -30,11 +30,11 @@ class ItemMovement extends Model
     }
 
     /**
-     * Pergerakan stok mengacu pada satu barang.
+     * Pergerakan stok mengacu pada satu barang  termasuk barang yang sudah dihapus.
      */
     public function item(): BelongsTo
     {
-        return $this->belongsTo(Item::class);
+        return $this->belongsTo(Item::class)->withTrashed();
     }
 
     /**

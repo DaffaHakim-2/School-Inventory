@@ -53,80 +53,96 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ======================================
-    // SWEETALERT2 - KONFIRMASI PENGHAPUSAN
+    // SWEETALERT2 - KONFIRMASI FORM
     // ======================================
 
-    
-document.addEventListener('submit', async (event) => {
-    const form = event.target;
+    document.addEventListener('submit', async (event) => {
+        const form = event.target;
 
-    // Hanya proses form yang meminta konfirmasi SweetAlert2.
-    if (!form.matches('.js-confirm-delete, .js-confirm-action')) {
-        return;
-    }
+        // Hanya proses form yang meminta konfirmasi SweetAlert2.
+        if (!form.matches(
+            '.js-confirm-delete, .js-confirm-action, .js-confirm-restore'
+        )) {
+            return;
+        }
 
-    // Mencegah konfirmasi muncul berulang.
-    if (form.dataset.confirmed === 'true') {
-        return;
-    }
+        // Mencegah konfirmasi muncul berulang.
+        if (form.dataset.confirmed === 'true') {
+            return;
+        }
 
-    event.preventDefault();
+        event.preventDefault();
 
-    const isDark = getCurrentTheme() === 'dark';
+        const isDark = getCurrentTheme() === 'dark';
 
-    const isDelete = form.classList.contains('js-confirm-delete');
+        const isDelete = form.classList.contains('js-confirm-delete');
+        const isRestore = form.classList.contains('js-confirm-restore');
 
-    const title = form.dataset.confirmTitle ||
-        (isDelete ? 'Apakah Anda yakin?' : 'Konfirmasi tindakan');
+        const title = form.dataset.confirmTitle ||
+            (isDelete
+                ? 'Apakah Anda yakin?'
+                : isRestore
+                    ? 'Pulihkan data?'
+                    : 'Konfirmasi tindakan');
 
-    const message = form.dataset.confirmText ||
-        (isDelete
-            ? 'Data yang dihapus tidak dapat dikembalikan.'
-            : 'Apakah Anda yakin ingin melanjutkan tindakan ini?');
+        const message = form.dataset.confirmText ||
+            (isDelete
+                ? 'Data yang dihapus tidak dapat dikembalikan.'
+                : isRestore
+                    ? 'Data akan dipulihkan kembali.'
+                    : 'Apakah Anda yakin ingin melanjutkan tindakan ini?');
 
-    const confirmButton = form.dataset.confirmButton ||
-        (isDelete ? 'Ya, Hapus' : 'Ya, Lanjutkan');
+        const confirmButton = form.dataset.confirmButton ||
+            (isDelete
+                ? 'Ya, Hapus'
+                : isRestore
+                    ? 'Ya, Pulihkan'
+                    : 'Ya, Lanjutkan');
 
-    const cancelButton = form.dataset.cancelButton || 'Batal';
+        const cancelButton = form.dataset.cancelButton || 'Batal';
 
-    const icon = form.dataset.confirmIcon ||
-        (isDelete ? 'warning' : 'question');
+        const icon = form.dataset.confirmIcon ||
+            (isDelete ? 'warning' : 'question');
 
-    const confirmColor = form.dataset.confirmColor ||
-        (isDelete ? '#dc3545' : '#0d6efd');
+        const confirmColor = form.dataset.confirmColor ||
+            (isDelete
+                ? '#dc3545'
+                : isRestore
+                    ? '#198754'
+                    : '#0d6efd');
 
-    const result = await Swal.fire({
-        title,
-        text: message,
-        icon,
+        const result = await Swal.fire({
+            title,
+            text: message,
+            icon,
 
-        showCancelButton: true,
-        confirmButtonText: confirmButton,
-        cancelButtonText: cancelButton,
+            showCancelButton: true,
+            confirmButtonText: confirmButton,
+            cancelButtonText: cancelButton,
 
-        confirmButtonColor: confirmColor,
-        cancelButtonColor: '#6c757d',
+            confirmButtonColor: confirmColor,
+            cancelButtonColor: '#6c757d',
 
-        reverseButtons: true,
-        focusCancel: true,
+            reverseButtons: true,
+            focusCancel: true,
 
-        background: isDark ? '#343a40' : '#ffffff',
-        color: isDark ? '#f8f9fa' : '#212529',
+            background: isDark ? '#343a40' : '#ffffff',
+            color: isDark ? '#f8f9fa' : '#212529',
 
-        customClass: {
-            popup: 'rounded-3',
-            confirmButton: 'btn px-3 mx-1',
-            cancelButton: 'btn btn-secondary px-3 mx-1',
-        },
+            customClass: {
+                popup: 'rounded-3',
+                confirmButton: 'btn px-3 mx-1',
+                cancelButton: 'btn btn-secondary px-3 mx-1',
+            },
 
-        buttonsStyling: false,
-        allowOutsideClick: false,
+            buttonsStyling: false,
+            allowOutsideClick: false,
+        });
+
+        if (result.isConfirmed) {
+            form.dataset.confirmed = 'true';
+
+            HTMLFormElement.prototype.submit.call(form);
+        }
     });
-
-    if (result.isConfirmed) {
-        form.dataset.confirmed = 'true';
-
-        HTMLFormElement.prototype.submit.call(form);
-    }
-});
 });

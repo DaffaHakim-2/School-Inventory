@@ -41,30 +41,60 @@
 
                     <div class="card-body">
 
-                        {{-- Nama --}}
-                        <div class="mb-3">
-                            <label for="name" class="form-label">
-                                Nama Lengkap <span class="text-danger">*</span>
-                            </label>
-
-                            <input type="text" name="name" id="name"
-                                class="form-control @error('name') is-invalid @enderror"
-                                value="{{ old('name', $user->name) }}" maxlength="255" required>
-
-                            @error('name')
+                    {{-- Nama Depan --}}
+                    <div class="mb-3">
+                        <label for="first_name" class="form-label">
+                            Nama Depan <span class="text-danger">*</span>
+                        </label>
+                            <input
+                                type="text"
+                                name="last_name"
+                                id="last_name"
+                                class="form-control @error('last_name') is-invalid @enderror"
+                                value="{{ old('last_name', $user->last_name) }}"
+                                placeholder="Masukkan nama belakang"
+                                maxlength="100"
+                                required
+                                autofocus
+                            >
+                        @error('first_name')
                             <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
+                        @enderror
+                    </div>
+
+                    {{-- Nama Belakang --}}
+                    <div class="mb-3">
+                        <label for="last_name" class="form-label">
+                            Nama Belakang <span class="text-danger">*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            name="last_name"
+                            id="last_name"
+                            class="form-control @error('last_name') is-invalid @enderror"
+                            value="{{ old('last_name', $user->last_name) }}"
+                            maxlength="100"
+                            required
+                        >
+
+                        @error('last_name')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
 
                         {{-- Email --}}
                         <div class="mb-3">
                             <label for="email" class="form-label">
                                 Alamat Email <span class="text-danger">*</span>
                             </label>
-
+                            
                             <input type="email" name="email" id="email"
                                 class="form-control @error('email') is-invalid @enderror"
-                                value="{{ old('email', $user->email) }}" maxlength="255" required>
+                                value="{{ old('email', $user->email) }}"
+                                placeholder="contoh@email.com"
+                                maxlength="255" required>
 
                             @error('email')
                             <div class="invalid-feedback">{{ $message }}</div>
@@ -166,7 +196,7 @@
                     <div>
                         <small class="text-muted d-block">Terdaftar Sejak</small>
                         <strong>
-                            {{ $user->created_at?->translatedFormat('d F Y') ?? '-' }}
+                            @formatDate($user->created_at)
                         </strong>
                     </div>
                 </div>

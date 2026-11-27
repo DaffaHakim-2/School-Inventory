@@ -25,13 +25,12 @@ class LoanDetail extends Model
     }
 
     /**
-     * Detail peminjaman mengacu pada satu barang.
+     * Detail peminjaman mengacu pada satu barang termasuk yang sudah dihapus.
      */
     public function item(): BelongsTo
     {
-        return $this->belongsTo(Item::class);
+        return $this->belongsTo(Item::class)->withTrashed();
     }
-
     /**
      * Satu detail peminjaman dapat memiliki beberapa
      * catatan pengembalian karena pengembalian bertahap.

@@ -98,7 +98,7 @@ return $detail->returnDetails->sum('quantity_returned');
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
                         <div class="text-body-secondary small">Diajukan</div>
-                        <div class="fs-3 fw-semibold">{{ $totalRequested }}</div>
+                        <div class="fs-3 fw-semibold">@formatNumber($totalRequested)</div>
                     </div>
                     <i class="bi bi-box-seam fs-2 text-primary"></i>
                 </div>
@@ -112,7 +112,7 @@ return $detail->returnDetails->sum('quantity_returned');
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
                         <div class="text-body-secondary small">Disetujui</div>
-                        <div class="fs-3 fw-semibold">{{ $totalApproved }}</div>
+                        <div class="fs-3 fw-semibold">@formatNumber($totalApproved)</div>
                     </div>
                     <i class="bi bi-check-circle fs-2 text-success"></i>
                 </div>
@@ -126,7 +126,7 @@ return $detail->returnDetails->sum('quantity_returned');
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
                         <div class="text-body-secondary small">Diserahkan</div>
-                        <div class="fs-3 fw-semibold">{{ $totalIssued }}</div>
+                        <div class="fs-3 fw-semibold">@formatNumber($totalIssued)</div>
                     </div>
                     <i class="bi bi-box-arrow-up-right fs-2 text-info"></i>
                 </div>
@@ -140,7 +140,7 @@ return $detail->returnDetails->sum('quantity_returned');
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
                         <div class="text-body-secondary small">Dikembalikan</div>
-                        <div class="fs-3 fw-semibold">{{ $totalReturned }}</div>
+                        <div class="fs-3 fw-semibold">@formatNumber($totalReturned)</div>
                     </div>
                     <i class="bi bi-arrow-return-left fs-2 text-success"></i>
                 </div>
@@ -183,14 +183,14 @@ return $detail->returnDetails->sum('quantity_returned');
             <div class="col-12 col-md-6 col-xl-4">
                 <div class="text-body-secondary small mb-1">Tanggal Peminjaman</div>
                 <div class="fw-medium">
-                    {{ $loan->loan_date?->format('d-m-Y') ?? '-' }}
+                    @formatDate($loan->loan_date)
                 </div>
             </div>
 
             <div class="col-12 col-md-6 col-xl-4">
                 <div class="text-body-secondary small mb-1">Rencana Pengembalian</div>
                 <div class="fw-medium">
-                    {{ $loan->planned_return_date?->format('d-m-Y') ?? '-' }}
+                   @formatDate($loan->planned_return_date)
                 </div>
             </div>
 
@@ -251,23 +251,23 @@ return $detail->returnDetails->sum('quantity_returned');
                         </td>
 
                         <td class="text-center">
-                            {{ $detail->item?->stock ?? '-' }}
+                            {{ $detail->item ? \App\Support\Format::number($detail->item->stock) : '-' }}
                         </td>
 
                         <td class="text-center">
-                            {{ $detail->quantity_requested }}
+                            @formatNumber($detail->quantity_requested)
                         </td>
 
                         <td class="text-center">
-                            {{ $detail->quantity_approved }}
+                            @formatNumber($detail->quantity_approved)
                         </td>
 
                         <td class="text-center">
-                            {{ $detail->quantity_issued }}
+                            @formatNumber($detail->quantity_issued)
                         </td>
 
                         <td class="text-center">
-                            {{ $detail->returnDetails->sum('quantity_returned') }}
+                            @formatNumber($detail->returnDetails->sum('quantity_returned'))
                         </td>
                     </tr>
                     @empty
@@ -317,7 +317,7 @@ return $detail->returnDetails->sum('quantity_returned');
                 <div class="col-12 col-md-6 col-xl-3">
                     <div class="text-body-secondary small">Tanggal Pengembalian</div>
                     <div class="fw-medium">
-                        {{ $return->return_date?->format('d-m-Y') ?? '-' }}
+                        @formatDate($return->return_date)
                     </div>
                 </div>
 
@@ -367,14 +367,14 @@ return $detail->returnDetails->sum('quantity_returned');
                         @endphp
 
                         <tr>
-                            <td>{{ $index + 1 }}</td>
+                            <td>@formatNumber($index + 1)</td>
 
                             <td class="fw-medium">
                                 {{ $returnDetail->loanDetail?->item?->name ?? 'Barang tidak tersedia' }}
                             </td>
 
                             <td class="text-center">
-                                {{ $returnDetail->quantity_returned }}
+                                @formatNumber($returnDetail->quantity_returned)
                             </td>
 
                             <td class="text-center">
@@ -448,12 +448,12 @@ return $detail->returnDetails->sum('quantity_returned');
 
                                 <small class="text-body-secondary">
                                     Stok saat ini:
-                                    {{ $detail->item?->stock ?? '-' }}
+                                    {{ $detail->item ? \App\Support\Format::number($detail->item->stock) : '-' }}
                                 </small>
                             </div>
 
                             <span class="badge text-bg-primary">
-                                Diajukan: {{ $detail->quantity_requested }}
+                                Diajukan: @formatNumber($detail->quantity_requested)
                             </span>
                         </div>
 
@@ -463,7 +463,9 @@ return $detail->returnDetails->sum('quantity_returned');
 
                         <input type="number" name="items[{{ $index }}][quantity_approved]"
                             value="{{ old("items.$index.quantity_approved", $detail->quantity_requested) }}" min="0"
-                            max="{{ $detail->quantity_requested }}" class="form-control" required>
+                            max="{{ $detail->quantity_requested }}"
+                            placeholder="Masukkan jumlah yang disetujui"
+                            class="form-control" required autofocus>
 
                     </div>
                 </div>
@@ -582,20 +584,20 @@ return $detail->returnDetails->sum('quantity_returned');
                                 </div>
 
                                 <small class="text-body-secondary d-block">
-                                    Disetujui: {{ $detail->quantity_approved }}
+                                    Disetujui: @formatNumber($detail->quantity_approved)
                                 </small>
 
                                 <small class="text-body-secondary d-block">
-                                    Sudah diserahkan: {{ $detail->quantity_issued }}
+                                    Sudah diserahkan: @formatNumber($detail->quantity_issued)
                                 </small>
 
                                 <small class="text-body-secondary d-block">
-                                    Stok tersedia: {{ $detail->item?->stock ?? '-' }}
+                                    Stok tersedia: @formatNumber($detail->item?->stock ?? '-')
                                 </small>
                             </div>
 
                             <span class="badge text-bg-info">
-                                Sisa: {{ $remainingQuantity }}
+                                Sisa: @formatNumber($remainingQuantity)
                             </span>
                         </div>
 
@@ -607,7 +609,9 @@ return $detail->returnDetails->sum('quantity_returned');
 
                         <input type="number" name="items[{{ $index }}][quantity_issued]"
                             value="{{ old("items.$index.quantity_issued", $remainingQuantity) }}" min="0"
-                            max="{{ $remainingQuantity }}" class="form-control" required>
+                            max="{{ $remainingQuantity }}"
+                            placeholder="Masukkan jumlah yang diserahkan"
+                            class="form-control" required>
 
                         @else
 
@@ -707,17 +711,17 @@ return $detail->returnDetails->sum('quantity_returned');
 
                             <div class="small text-body-secondary mt-2">
                                 Jumlah diserahkan:
-                                {{ $detail->quantity_issued }}
+                                @formatNumber($detail->quantity_issued)
                             </div>
 
                             <div class="small text-body-secondary">
                                 Sudah dikembalikan:
-                                {{ $returnedQuantity }}
+                                @formatNumber($returnedQuantity)
                             </div>
 
                             <div class="small fw-semibold text-success">
                                 Sisa pengembalian:
-                                {{ $remainingQuantity }}
+                                @formatNumber($remainingQuantity)
                             </div>
                         </div>
 
@@ -728,7 +732,9 @@ return $detail->returnDetails->sum('quantity_returned');
 
                             <input type="number" name="items[{{ $index }}][quantity_returned]"
                                 value="{{ old("items.$index.quantity_returned", $remainingQuantity) }}" min="1"
-                                max="{{ $remainingQuantity }}" class="form-control" required>
+                                max="{{ $remainingQuantity }}"
+                                placeholder="Masukkan jumlah yang dikembalikan"
+                                class="form-control" required>
                         </div>
 
                         <div class="mb-3">
@@ -800,12 +806,8 @@ return $detail->returnDetails->sum('quantity_returned');
             <i class="bi bi-check-circle-fill me-2"></i>
             Semua barang yang telah diserahkan sudah dikembalikan.
         </div>
-
         @endif
-
     </div>
 </div>
-
 @endif
-
 @endsection

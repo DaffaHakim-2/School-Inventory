@@ -47,12 +47,19 @@
                     Berikut adalah seluruh data barang inventaris sekolah.
                 </small>
             </div>
+                <div class="d-flex gap-2">
+                    <a href="{{ route('admin.items.trashed') }}"
+                    class="btn btn-outline-danger">
+                        <i class="bi bi-trash"></i>
+                        Data Terhapus
+                    </a>
 
-            <a href="{{ route('admin.items.create') }}" class="btn btn-primary">
-                <i class="bi bi-plus-lg me-1"></i>
-                Tambah Barang
-            </a>
-
+                    <a href="{{ route('admin.items.create') }}"
+                    class="btn btn-primary">
+                        <i class="bi bi-plus-lg me-1"></i>
+                        Tambah Barang
+                    </a>
+                </div>
         </div>
     </div>
 
@@ -69,7 +76,7 @@
                         </span>
 
                         <input type="text" name="search" value="{{ request('search') }}" class="form-control"
-                            placeholder="Cari kode atau nama barang...">
+                            placeholder="Cari kode atau nama barang..." autofocus>
                     </div>
                 </div>
 
@@ -96,15 +103,14 @@
         <div class="d-flex justify-content-between align-items-center mb-3">
             <small class="text-body-secondary">
                 Menampilkan
-                <strong>{{ $items->firstItem() ?? 0 }}</strong>
+                <strong>@formatNumber($items->firstItem() ?? 0)</strong>
                 sampai
-                <strong>{{ $items->lastItem() ?? 0 }}</strong>
+                <strong>@formatNumber($items->lastItem() ?? 0)</strong>
                 dari
-                <strong>{{ $items->total() }}</strong>
+                <strong>@formatNumber($items->total())</strong>
                 barang
             </small>
         </div>
-
         {{-- Tabel Barang --}}
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
@@ -126,7 +132,7 @@
                     <tr>
                         {{-- Nomor --}}
                         <td class="text-center text-body-secondary">
-                            {{ $items->firstItem() + $loop->index }}
+                            @formatNumber($items->firstItem() + $loop->index)
                         </td>
 
                         {{-- Kode Barang --}}
@@ -155,12 +161,12 @@
                             @if ($item->stock > 0)
                             <span class="badge bg-success-subtle text-success px-3 py-2">
                                 <i class="bi bi-check-circle me-1"></i>
-                                {{ $item->stock }}
+                                @formatNumber($item->stock)
                             </span>
                             @else
                             <span class="badge bg-danger-subtle text-danger px-3 py-2">
                                 <i class="bi bi-exclamation-circle me-1"></i>
-                                {{ $item->stock }}
+                                @formatNumber($item->stock)
                             </span>
                             @endif
                         </td>

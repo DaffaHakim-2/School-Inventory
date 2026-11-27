@@ -26,7 +26,7 @@
                     <div class="mt-3 mt-md-0">
                         <span class="badge text-bg-primary fs-6 px-3 py-2">
                             <i class="bi bi-clipboard-data me-1"></i>
-                            Total: {{ $loans->total() }} Pengajuan
+                            Total: @formatNumber($loans->total()) Pengajuan
                         </span>
                     </div>
                 </div>
@@ -138,7 +138,7 @@ $statusColors = [
                     @foreach ($loans as $index => $loan)
                     <tr>
                         <td class="text-center">
-                            {{ $loans->firstItem() + $index }}
+                            @formatNumber($loans->firstItem() + $index)
                         </td>
 
                         <td>
@@ -164,12 +164,12 @@ $statusColors = [
 
                         <td>
                             <i class="bi bi-calendar3 text-body-secondary me-1"></i>
-                            {{ $loan->loan_date->format('d-m-Y') }}
+                            @formatDate($loan->loan_date)
                         </td>
 
                         <td class="text-center">
                             <span class="badge text-bg-secondary">
-                                {{ $loan->details_count }} jenis
+                                @formatNumber($loan->details_count) jenis
                             </span>
                         </td>
 

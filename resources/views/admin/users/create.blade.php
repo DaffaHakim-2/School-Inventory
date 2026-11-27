@@ -36,22 +36,40 @@
                     @csrf
 
                     <div class="card-body">
+                <!---- PENAMAAN --->
+                {{-- Nama Depan --}}
+                <div class="mb-3">
+                    <label for="first_name" class="form-label">
+                        Nama Depan <span class="text-danger">*</span>
+                    </label>
 
-                        {{-- Nama --}}
-                        <div class="mb-3">
-                            <label for="name" class="form-label">
-                                Nama Lengkap <span class="text-danger">*</span>
-                            </label>
+                    <input type="text" name="first_name" id="first_name"
+                        class="form-control @error('first_name') is-invalid @enderror"
+                        value="{{ old('first_name') }}"
+                        placeholder="Masukkan nama depan"
+                        maxlength="100" required autofocus>
 
-                            <input type="text" name="name" id="name"
-                                class="form-control @error('name') is-invalid @enderror" value="{{ old('name') }}"
-                                placeholder="Masukkan nama lengkap" maxlength="255" required autofocus>
+                    @error('first_name')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
 
-                            @error('name')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
+                {{-- Nama Belakang --}}
+                <div class="mb-3">
+                    <label for="last_name" class="form-label">
+                        Nama Belakang <span class="text-danger">*</span>
+                    </label>
 
+                    <input type="text" name="last_name" id="last_name"
+                        class="form-control @error('last_name') is-invalid @enderror"
+                        value="{{ old('last_name') }}"
+                        placeholder="Masukkan nama belakang"
+                        maxlength="100" required>
+
+                    @error('last_name')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
                         {{-- Email --}}
                         <div class="mb-3">
                             <label for="email" class="form-label">

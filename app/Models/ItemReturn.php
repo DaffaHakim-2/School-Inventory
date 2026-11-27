@@ -33,13 +33,16 @@ class ItemReturn extends Model
         return $this->belongsTo(Loan::class);
     }
 
+
     /**
      * Pengembalian diterima oleh satu admin.
      */
     public function receiver(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'received_by');
+        return $this->belongsTo(User::class, 'received_by')
+            ->withTrashed();
     }
+
 
     /**
      * Satu transaksi pengembalian memiliki banyak detail.

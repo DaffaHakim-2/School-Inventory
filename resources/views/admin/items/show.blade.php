@@ -112,7 +112,7 @@
                     <div class="d-flex align-items-center gap-2">
                         <span class="fs-2 fw-bold
                                 {{ $item->stock > 0 ? 'text-success' : 'text-danger' }}">
-                            {{ $item->stock }}
+                            @formatNumber($item->stock)
                         </span>
 
                         <span class="text-body-secondary">
@@ -192,11 +192,11 @@
 
                         <td class="ps-3">
                             <div class="fw-medium">
-                                {{ $movement->created_at?->format('d-m-Y') ?? '-' }}
+                                @formatDate($movement->created_at)
                             </div>
 
                             <small class="text-body-secondary">
-                                {{ $movement->created_at?->format('H:i') ?? '' }}
+                                {{ $movement->created_at ? \App\Support\Format::dateTime($movement->created_at) : '' }}
                             </small>
                         </td>
 
@@ -205,18 +205,17 @@
                                 {{ ucfirst(str_replace('_', ' ', $movement->movement_type)) }}
                             </span>
                         </td>
-
-                        <td class="text-center fw-semibold">
-                            {{ $movement->quantity }}
-                        </td>
+                            <td class="text-center fw-semibold">
+                                @formatNumber($movement->quantity)
+                            </td>
 
                         <td class="text-center">
-                            {{ $movement->stock_before }}
+                            @formatNumber($movement->stock_before)
                         </td>
 
                         <td class="text-center">
                             <span class="fw-semibold">
-                                {{ $movement->stock_after }}
+                                @formatNumber($movement->stock_after)
                             </span>
                         </td>
 
@@ -279,9 +278,9 @@
 
             <div>
                 <div class="small">Stok tersedia saat ini</div>
-                <strong class="fs-5">
-                    {{ $item->stock }} unit
-                </strong>
+                    <strong class="fs-5">
+                        @formatNumber($item->stock) unit
+                    </strong>
             </div>
         </div>
 
@@ -315,7 +314,7 @@
                     </label>
 
                     <select name="movement_type" id="movement_type"
-                        class="form-select @error('movement_type') is-invalid @enderror" required>
+                        class="form-select @error('movement_type') is-invalid @enderror" required autofocus>
                         <option value="">-- Pilih Jenis --</option>
 
                         <option value="stock_in" {{ old('movement_type') == 'stock_in' ? 'selected' : '' }}>

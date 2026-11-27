@@ -3,13 +3,18 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreLoanRequest;
+
 use App\Models\Item;
 use App\Models\Loan;
+use App\Models\ActivityLog;
+
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Illuminate\Validation\ValidationException;
+
+
 
 class LoanController extends Controller
 {
@@ -38,6 +43,7 @@ class LoanController extends Controller
 
         return view('user.loans.create', compact('items'));
     }
+
 
     /**
      * Menyimpan pengajuan beserta detail barang.
@@ -97,15 +103,23 @@ class LoanController extends Controller
                 ]);
             }
 
-            // Mengembalikan data pengajuan setelah transaksi selesai.
+            // Mencatat aktivitas pengajuan peminjaman oleh User.
+            ActivityLog::create([
+                'user_id' => auth()->id(),
+                'action_type' => 'loan_created',
+                'description' => 'Mengajukan peminjaman dengan kode '
+                    . $loan->loan_code . '.',
+                'created_at' => now(),
+            ]);
+
             return $loan;
         });
 
-        // Mengarahkan User ke halaman detail pengajuan.
         return redirect()
             ->route('user.loans.show', $loan)
             ->with('success', 'Pengajuan peminjaman berhasil dikirim.');
     }
+
     public function show(Loan $loan): View
     {
         // User hanya boleh melihat pengajuannya sendiri.

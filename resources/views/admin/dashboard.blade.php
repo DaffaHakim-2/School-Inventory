@@ -39,7 +39,7 @@
         <div class="small-box text-bg-primary">
 
             <div class="inner">
-                <h3>{{ number_format($totalCategories) }}</h3>
+            <h3>@formatNumber($totalCategories)</h3>
                 <p>Total Kategori</p>
             </div>
 
@@ -59,7 +59,7 @@
         <div class="small-box text-bg-success">
 
             <div class="inner">
-                <h3>{{ number_format($totalItems) }}</h3>
+                <h3>@formatNumber($totalItems)</h3>
                 <p>Total Jenis Barang</p>
             </div>
 
@@ -79,7 +79,7 @@
         <div class="small-box text-bg-info">
 
             <div class="inner">
-                <h3>{{ number_format($totalStock) }}</h3>
+                <h3>@formatNumber($totalStock)</h3>
                 <p>Total Stok Barang</p>
             </div>
 
@@ -99,7 +99,7 @@
         <div class="small-box text-bg-warning">
 
             <div class="inner">
-                <h3>{{ number_format($pendingLoans) }}</h3>
+                <h3>@formatNumber($pendingLoans)</h3>
                 <p>Menunggu Persetujuan</p>
             </div>
 
@@ -155,7 +155,7 @@
                     @forelse ($latestLoans as $loan)
 
                     <tr>
-                        <td>{{ $loop->iteration }}</td>
+                        <td>@formatNumber($loop->iteration)</td>
 
                         <td>
                             <strong>{{ $loan->loan_code }}</strong>
@@ -166,11 +166,11 @@
                         </td>
 
                         <td>
-                            {{ $loan->details_count }} jenis
+                            @formatNumber($loan->details_count) jenis
                         </td>
 
                         <td>
-                            {{ $loan->loan_date->format('d-m-Y') }}
+                            @formatDate($loan->loan_date)
                         </td>
 
                         <td>

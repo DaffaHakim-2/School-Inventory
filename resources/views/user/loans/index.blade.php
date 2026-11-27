@@ -1,4 +1,3 @@
-
 @extends('layouts.user')
 
 @section('title', 'Riwayat Peminjaman')
@@ -88,7 +87,9 @@
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
                         <p class="text-secondary small mb-1">Total Pengajuan</p>
-                        <h4 class="fw-bold mb-0">{{ $loans->total() }}</h4>
+                        <h4 class="fw-bold mb-0">
+                            @formatNumber($loans->total())
+                        </h4>
                     </div>
                     <div class="rounded-3 bg-primary-subtle text-primary p-3">
                         <i class="bi bi-clipboard-data fs-4"></i>
@@ -103,10 +104,10 @@
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <p class="text-secondary small mb-1">Menunggu</p>
-                        <h4 class="fw-bold mb-0">
-                            {{ $loans->getCollection()->where('status', 'pending')->count() }}
-                        </h4>
+                    <p class="text-secondary small mb-1">Menunggu</p>
+                    <h4 class="fw-bold mb-0">
+                        @formatNumber($loans->getCollection()->where('status', 'pending')->count())
+                    </h4>
                     </div>
                     <div class="rounded-3 bg-warning-subtle text-warning p-3">
                         <i class="bi bi-clock-history fs-4"></i>
@@ -124,7 +125,7 @@
                     <div>
                         <p class="text-secondary small mb-1">Sedang Dipinjam</p>
                         <h4 class="fw-bold mb-0">
-                            {{ $loans->getCollection()->whereIn('status', ['borrowed', 'partially_issued', 'partially_returned'])->count() }}
+                            @formatNumber($loans->getCollection()->whereIn('status', ['borrowed', 'partially_issued', 'partially_returned'])->count())
                         </h4>
                     </div>
                     <div class="rounded-3 bg-info-subtle text-info p-3">
@@ -143,7 +144,7 @@
                     <div>
                         <p class="text-secondary small mb-1">Selesai</p>
                         <h4 class="fw-bold mb-0">
-                            {{ $loans->getCollection()->where('status', 'returned')->count() }}
+                            @formatNumber($loans->getCollection()->where('status', 'returned')->count())
                         </h4>
                     </div>
                     <div class="rounded-3 bg-success-subtle text-success p-3">
@@ -212,7 +213,7 @@
 
                             <tr>
                                 <td class="ps-3 text-secondary">
-                                    {{ $loans->firstItem() + $index }}
+                                    @formatNumber($loans->firstItem() + $index)
                                 </td>
 
                                 <td>
@@ -224,20 +225,20 @@
                                 <td>
                                     <span class="text-nowrap">
                                         <i class="bi bi-calendar3 text-secondary me-1"></i>
-                                        {{ $loan->loan_date->format('d-m-Y') }}
+                                       @formatDate($loan->loan_date)
                                     </span>
                                 </td>
 
                                 <td>
                                     <span class="text-nowrap">
                                         <i class="bi bi-calendar-check text-secondary me-1"></i>
-                                        {{ $loan->planned_return_date->format('d-m-Y') }}
+                                        @formatDate($loan->planned_return_date)
                                     </span>
                                 </td>
 
                                 <td class="text-center">
                                     <span class="badge text-bg-light border">
-                                        {{ $loan->details_count }} jenis
+                                        @formatNumber($loan->details_count) jenis
                                     </span>
                                 </td>
 
@@ -268,11 +269,11 @@
                     align-items-center gap-2">
 
                     <small class="text-secondary">
-                        Menampilkan {{ $loans->firstItem() }}–{{ $loans->lastItem() }}
-                        dari {{ $loans->total() }} pengajuan
+                        Menampilkan @formatNumber($loans->firstItem())–@formatNumber($loans->lastItem())
+                        dari @formatNumber($loans->total()) pengajuan
                     </small>
 
-                    {{ $loans->links() }}
+                    {{ $loans->links('pagination::bootstrap-5') }}
                 </div>
             </div>
         @endif

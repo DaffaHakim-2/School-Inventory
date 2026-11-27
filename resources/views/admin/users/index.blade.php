@@ -22,9 +22,16 @@
                             dalam sistem inventaris sekolah.
                         </p>
                     </div>
+                    <div class="mt-3 mt-md-0 d-flex flex-wrap gap-2">
 
-                    <div class="mt-3 mt-md-0">
-                        <a href="{{ route('admin.users.create') }}" class="btn btn-primary">
+                        <a href="{{ route('admin.users.trashed') }}"
+                            class="btn btn-outline-danger">
+                            <i class="bi bi-trash me-1"></i>
+                            User Terhapus
+                        </a>
+
+                        <a href="{{ route('admin.users.create') }}"
+                            class="btn btn-primary">
                             <i class="bi bi-person-plus me-1"></i>
                             Tambah Pengguna
                         </a>
@@ -68,7 +75,7 @@
     <div class="col-md-4">
         <div class="small-box bg-primary">
             <div class="inner">
-                <h3>{{ $users->total() }}</h3>
+                <h3>@formatNumber($users->total())</h3>
                 <p>Total Pengguna</p>
             </div>
             <div class="icon">
@@ -80,7 +87,7 @@
     <div class="col-md-4">
         <div class="small-box bg-success">
             <div class="inner">
-                <h3>{{ \App\Models\User::where('role', 'admin')->count() }}</h3>
+                <h3>@formatNumber(\App\Models\User::where('role', 'admin')->count())</h3>
                 <p>Admin</p>
             </div>
             <div class="icon">
@@ -92,7 +99,7 @@
     <div class="col-md-4">
         <div class="small-box bg-info">
             <div class="inner">
-                <h3>{{ \App\Models\User::where('role', 'user')->count() }}</h3>
+                <h3>@formatNumber(\App\Models\User::where('role', 'user')->count())</h3>
                 <p>User</p>
             </div>
             <div class="icon">
@@ -119,7 +126,7 @@
             </div>
 
             <span class="badge text-bg-secondary">
-                {{ $users->total() }} Pengguna
+                @formatNumber($users->total()) Pengguna
             </span>
         </div>
     </div>
@@ -138,7 +145,7 @@
                         </span>
 
                         <input type="text" name="search" value="{{ request('search') }}" class="form-control"
-                            placeholder="Cari nama atau email pengguna...">
+                            placeholder="Cari nama atau email pengguna..." autofocus>
                     </div>
                 </div>
 
@@ -190,7 +197,7 @@
                     @forelse ($users as $user)
                     <tr>
                         <td class="text-center">
-                            {{ $users->firstItem() + $loop->index }}
+                            @formatNumber($users->firstItem() + $loop->index)
                         </td>
 
                         <td>
@@ -235,7 +242,7 @@
                         </td>
 
                         <td class="text-center">
-                            {{ $user->created_at?->format('d/m/Y') ?? '-' }}
+                            @formatDate($user->created_at)
                         </td>
 
                         <td>

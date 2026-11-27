@@ -39,8 +39,6 @@
         </div>
     </div>
 </div>
-</div>
-
 
 {{-- Statistik Peminjaman --}}
 <div class="row g-3 mb-4">
@@ -56,7 +54,7 @@
                         </p>
 
                         <h2 class="fw-bold mb-0">
-                            {{ $totalLoans }}
+                            @formatNumber($totalLoans)
                         </h2>
                     </div>
 
@@ -81,7 +79,7 @@
                         </p>
 
                         <h2 class="fw-bold mb-0">
-                            {{ $pendingLoans }}
+                            @formatNumber($pendingLoans)
                         </h2>
                     </div>
 
@@ -106,7 +104,7 @@
                         </p>
 
                         <h2 class="fw-bold mb-0">
-                            {{ $activeLoans }}
+                            @formatNumber($activeLoans)
                         </h2>
                     </div>
 
@@ -131,7 +129,7 @@
                         </p>
 
                         <h2 class="fw-bold mb-0">
-                            {{ $returnedLoans }}
+                            @formatNumber($returnedLoans)
                         </h2>
                     </div>
 
@@ -221,7 +219,7 @@
 
                     <tr>
                         <td class="ps-3">
-                            {{ $loop->iteration }}
+                            @formatNumber($loop->iteration)
                         </td>
 
                         <td>
@@ -231,11 +229,11 @@
                         </td>
 
                         <td>
-                            {{ $loan->loan_date->format('d-m-Y') }}
+                            @formatDate($loan->loan_date)
                         </td>
 
                         <td>
-                            {{ $loan->details_count }} jenis barang
+                            @formatNumber($loan->details_count) jenis barang
                         </td>
 
                         <td>

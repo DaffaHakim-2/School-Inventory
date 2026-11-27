@@ -28,12 +28,13 @@ class Loan extends Model
         ];
     }
 
+
     /**
      * Pengajuan peminjaman dibuat oleh satu pengguna.
      */
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class)->withTrashed();
     }
 
     /**
@@ -41,7 +42,8 @@ class Loan extends Model
      */
     public function approver(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'approved_by');
+        return $this->belongsTo(User::class, 'approved_by')
+            ->withTrashed();
     }
 
     /**

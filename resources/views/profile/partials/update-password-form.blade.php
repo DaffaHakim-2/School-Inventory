@@ -17,6 +17,7 @@
             name="current_password"
             id="update_password_current_password"
             class="form-control @error('current_password', 'updatePassword') is-invalid @enderror"
+            placeholder="Masukkan password saat ini"
             autocomplete="current-password"
             required
         >
@@ -36,6 +37,7 @@
             name="password"
             id="update_password_password"
             class="form-control @error('password', 'updatePassword') is-invalid @enderror"
+            placeholder="Masukkan password baru"
             autocomplete="new-password"
             required
         >
@@ -54,6 +56,7 @@
             type="password"
             name="password_confirmation"
             id="update_password_password_confirmation"
+            placeholder="Masukkan ulang password baru"
             class="form-control"
             autocomplete="new-password"
             required

@@ -59,7 +59,7 @@
                     </label>
 
                     <select name="category_id" id="category_id"
-                        class="form-select @error('category_id') is-invalid @enderror" required>
+                        class="form-select @error('category_id') is-invalid @enderror" required autofocus>
                         <option value="">-- Pilih Kategori --</option>
 
                         @foreach ($categories as $category)
@@ -128,8 +128,8 @@
                     </label>
 
                     <input type="number" name="initial_stock" id="initial_stock" value="{{ old('initial_stock', 0) }}"
-                        min="0" max="2147483647" class="form-control @error('initial_stock') is-invalid @enderror"
-                        required>
+                        min="0" max="2147483647" placeholder="Masukkan jumlah stok awal"
+                        class="form-control @error('initial_stock') is-invalid @enderror" required>
 
                     <div class="form-text">
                         <i class="bi bi-info-circle me-1"></i>

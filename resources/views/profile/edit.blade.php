@@ -71,7 +71,7 @@
 
                 <p class="text-muted small mb-0">
                     Bergabung sejak
-                    {{ $user->created_at->translatedFormat('d F Y') }}
+                    @formatDate($user->created_at)
                 </p>
 
             </div>

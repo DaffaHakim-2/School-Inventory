@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\Auth;
+namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules;
@@ -9,13 +9,25 @@ class StoreUserRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return auth()->check()
+            && auth()->user()->role === 'admin';
     }
 
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
+            'first_name' => [
+                'required',
+                'string',
+                'max:100',
+            ],
+
+            'last_name' => [
+                'required',
+                'string',
+                'max:100',
+            ],
+
             'email' => [
                 'required',
                 'string',
@@ -24,6 +36,12 @@ class StoreUserRequest extends FormRequest
                 'max:255',
                 'unique:users,email',
             ],
+
+            'role' => [
+                'required',
+                'in:admin,user',
+            ],
+
             'password' => [
                 'required',
                 'confirmed',
@@ -32,18 +50,17 @@ class StoreUserRequest extends FormRequest
         ];
     }
 
-    /**
-     * Pesan validasi dalam bahasa Indonesia.
-     */
     public function messages(): array
     {
         return [
-            // Nama
-            'name.required' => 'Nama lengkap wajib diisi.',
-            'name.string' => 'Nama lengkap harus berupa teks.',
-            'name.max' => 'Nama lengkap maksimal 255 karakter.',
+            'first_name.required' => 'Nama depan wajib diisi.',
+            'first_name.string' => 'Nama depan harus berupa teks.',
+            'first_name.max' => 'Nama depan maksimal 100 karakter.',
 
-            // Email
+            'last_name.required' => 'Nama belakang wajib diisi.',
+            'last_name.string' => 'Nama belakang harus berupa teks.',
+            'last_name.max' => 'Nama belakang maksimal 100 karakter.',
+
             'email.required' => 'Alamat email wajib diisi.',
             'email.string' => 'Alamat email tidak valid.',
             'email.lowercase' => 'Alamat email harus menggunakan huruf kecil.',
@@ -51,20 +68,21 @@ class StoreUserRequest extends FormRequest
             'email.max' => 'Alamat email maksimal 255 karakter.',
             'email.unique' => 'Alamat email sudah terdaftar. Gunakan email lain.',
 
-            // Password
+            'role.required' => 'Hak akses wajib dipilih.',
+            'role.in' => 'Hak akses hanya boleh Admin atau User.',
+
             'password.required' => 'Password wajib diisi.',
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
         ];
     }
 
-    /**
-     * Nama atribut dalam bahasa Indonesia.
-     */
     public function attributes(): array
     {
         return [
-            'name' => 'nama lengkap',
+            'first_name' => 'nama depan',
+            'last_name' => 'nama belakang',
             'email' => 'alamat email',
+            'role' => 'hak akses',
             'password' => 'password',
         ];
     }

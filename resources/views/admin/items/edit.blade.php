@@ -75,7 +75,7 @@
                     </label>
 
                     <select name="category_id" id="category_id"
-                        class="form-select @error('category_id') is-invalid @enderror" required>
+                        class="form-select @error('category_id') is-invalid @enderror" required autofocus>
                         <option value="">-- Pilih Kategori --</option>
 
                         @foreach ($categories as $category)
@@ -149,7 +149,7 @@
 
                         <p class="mb-1 mt-1">
                             Stok tersedia saat ini:
-                            <strong>{{ $item->stock }} unit</strong>.
+                            <strong>@formatNumber($item->stock) unit</strong>.
                         </p>
 
                         <small>

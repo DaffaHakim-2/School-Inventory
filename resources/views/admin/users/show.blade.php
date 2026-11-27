@@ -88,14 +88,14 @@
                         <div class="mb-3">
                             <small class="text-muted d-block">Tanggal Registrasi</small>
                             <strong>
-                                {{ $user->created_at?->translatedFormat('d F Y, H:i') ?? '-' }}
+                                @formatDateTime($user->created_at)
                             </strong>
                         </div>
 
                         <div>
                             <small class="text-muted d-block">Terakhir Diperbarui</small>
                             <strong>
-                                {{ $user->updated_at?->translatedFormat('d F Y, H:i') ?? '-' }}
+                                @formatDateTime($user->updated_at)
                             </strong>
                         </div>
                     </div>
@@ -135,7 +135,7 @@
                                 <div class="info-box-content">
                                     <span class="info-box-text">Pengajuan Peminjaman</span>
                                     <span class="info-box-number">
-                                        {{ $user->loans_count }}
+                                        @formatNumber($user->loans_count)
                                     </span>
                                 </div>
                             </div>
@@ -149,7 +149,7 @@
                                 <div class="info-box-content">
                                     <span class="info-box-text">Peminjaman Disetujui</span>
                                     <span class="info-box-number">
-                                        {{ $user->approved_loans_count }}
+                                       @formatNumber($user->approved_loans_count)
                                     </span>
                                 </div>
                             </div>
@@ -163,7 +163,7 @@
                                 <div class="info-box-content">
                                     <span class="info-box-text">Pengembalian Diterima</span>
                                     <span class="info-box-number">
-                                        {{ $user->received_returns_count }}
+                                        @formatNumber($user->received_returns_count)
                                     </span>
                                 </div>
                             </div>
@@ -177,7 +177,7 @@
                                 <div class="info-box-content">
                                     <span class="info-box-text">Pergerakan Stok</span>
                                     <span class="info-box-number">
-                                        {{ $user->item_movements_count }}
+                                        @formatNumber($user->item_movements_count)
                                     </span>
                                 </div>
                             </div>
@@ -191,7 +191,7 @@
                                 <div class="info-box-content">
                                     <span class="info-box-text">Catatan Aktivitas</span>
                                     <span class="info-box-number">
-                                        {{ $user->activity_logs_count }}
+                                        @formatNumber($user->activity_logs_count)
                                     </span>
                                 </div>
                             </div>
@@ -269,9 +269,10 @@
                                 Password Baru <span class="text-danger">*</span>
                             </label>
 
-                            <input type="password" name="password" id="password"
-                                class="form-control @error('password') is-invalid @enderror" minlength="8"
-                                autocomplete="new-password" required>
+                        <input type="password" name="password" id="password"
+                            class="form-control @error('password') is-invalid @enderror"
+                            placeholder="Masukkan password baru"
+                            minlength="8" autocomplete="new-password" required>
 
                             @error('password')
                             <div class="invalid-feedback">{{ $message }}</div>
@@ -284,9 +285,11 @@
                                 <span class="text-danger">*</span>
                             </label>
 
-                            <input type="password" name="password_confirmation" id="password_confirmation"
-                                class="form-control" minlength="8" autocomplete="new-password" required>
-                        </div>
+                        <input type="password" name="password_confirmation" id="password_confirmation"
+                            class="form-control"
+                            placeholder="Masukkan ulang password baru"
+                            minlength="8" autocomplete="new-password" required>
+                                                </div>
                     </div>
 
                     <div class="modal-footer">

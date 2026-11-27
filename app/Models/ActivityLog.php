@@ -23,11 +23,13 @@ class ActivityLog extends Model
         ];
     }
 
+
     /**
      * Aktivitas dapat dikaitkan dengan satu pengguna.
      */
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class)->withTrashed();
     }
+
 }

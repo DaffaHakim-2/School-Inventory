@@ -19,8 +19,17 @@ $actionLabels = [
 'loan_rejected' => 'Peminjaman Ditolak',
 'loan_issued' => 'Barang Diserahkan',
 'loan_returned' => 'Pengembalian Barang',
+'loan_created' => 'Pengajuan Peminjaman',
+
 'category_created' => 'Kategori Ditambahkan',
+'category_deleted' => 'Kategori Dihapus',
+'category_restored' => 'Kategori Dipulihkan',
+
 'item_created' => 'Barang Ditambahkan',
+'item_deleted' => 'Barang Dihapus',
+'item_restored' => 'Barang Dipulihkan',
+'stock_adjusted' => 'Stok Disesuaikan',
+
 
 // Aktivitas Manajemen Pengguna
 'user_created' => 'Pengguna Ditambahkan',
@@ -34,8 +43,16 @@ $actionColors = [
 'loan_rejected' => 'danger',
 'loan_issued' => 'primary',
 'loan_returned' => 'info',
+'loan_created' => 'warning',
+
 'category_created' => 'secondary',
+'category_deleted' => 'danger',
+'category_restored' => 'success',
+
 'item_created' => 'primary',
+'item_deleted' => 'danger',
+'item_restored' => 'success',
+'stock_adjusted' => 'info',
 
 // Aktivitas Manajemen Pengguna
 'user_created' => 'success',
@@ -49,8 +66,16 @@ $actionIcons = [
 'loan_rejected' => 'bi-x-circle',
 'loan_issued' => 'bi-box-arrow-up-right',
 'loan_returned' => 'bi-box-arrow-in-down',
+'loan_created' => 'bi-send',
+
 'category_created' => 'bi-tags',
+'category_deleted' => 'bi-trash',
+'category_restored' => 'bi-arrow-counterclockwise',
+
 'item_created' => 'bi-box-seam',
+'item_deleted' => 'bi-trash',
+'item_restored' => 'bi-arrow-counterclockwise',
+'stock_adjusted' => 'bi-boxes',
 
 // Aktivitas Manajemen Pengguna
 'user_created' => 'bi-person-plus',
@@ -64,7 +89,7 @@ $actionIcons = [
     <div class="col-md-4">
         <div class="small-box bg-primary">
             <div class="inner">
-                <h3>{{ $activityLogs->total() }}</h3>
+                <h3>@formatNumber($activityLogs->total())</h3>
                 <p>Total Aktivitas Ditemukan</p>
             </div>
             <div class="icon">
@@ -92,7 +117,8 @@ $actionIcons = [
 
                 <div class="col-md-5">
                     <input type="text" name="search" class="form-control"
-                        placeholder="Cari nama pengguna atau deskripsi..." value="{{ $search }}">
+                        placeholder="Cari nama pengguna atau deskripsi..."
+                        value="{{ $search }}" autofocus>
                 </div>
 
                 <div class="col-md-4">
@@ -140,7 +166,7 @@ $actionIcons = [
                     @forelse ($activityLogs as $log)
                     <tr>
                         <td>
-                            {{ $activityLogs->firstItem() + $loop->index }}
+                            @formatNumber($activityLogs->firstItem() + $loop->index)
                         </td>
 
                         <td>
@@ -167,7 +193,7 @@ $actionIcons = [
 
                         <td>
                             <i class="bi bi-calendar-event me-1 text-secondary"></i>
-                            {{ $log->created_at?->format('d/m/Y') }}
+                            @formatDate($log->created_at)
 
                             <br>
 
@@ -200,15 +226,15 @@ $actionIcons = [
         @if ($activityLogs->hasPages())
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3">
 
-            <small class="text-muted">
-                Menampilkan
-                {{ $activityLogs->firstItem() ?? 0 }}
-                sampai
-                {{ $activityLogs->lastItem() ?? 0 }}
-                dari
-                {{ $activityLogs->total() }}
-                aktivitas.
-            </small>
+        <small class="text-muted">
+            Menampilkan
+            @formatNumber($activityLogs->firstItem() ?? 0)
+            sampai
+            @formatNumber($activityLogs->lastItem() ?? 0)
+            dari
+            @formatNumber($activityLogs->total())
+            aktivitas.
+        </small>
 
             {{ $activityLogs->links('pagination::bootstrap-5') }}
 

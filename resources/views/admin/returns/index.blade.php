@@ -46,7 +46,7 @@
                     </div>
 
                     <h4 class="mb-0 fw-bold">
-                        {{ $loans->total() }}
+                        @formatNumber($loans->total())
                     </h4>
                 </div>
             </div>
@@ -66,7 +66,7 @@
                     </div>
 
                     <h4 class="mb-0 fw-bold">
-                        {{ $loans->currentPage() }}
+                        @formatNumber($loans->currentPage())
                     </h4>
                 </div>
             </div>
@@ -95,8 +95,9 @@
             <form action="{{ route('admin.returns.index') }}" method="GET" class="d-flex gap-2"
                 style="max-width: 450px; width: 100%;">
 
-                <input type="text" name="search" class="form-control" placeholder="Cari nama atau kode peminjaman..."
-                    value="{{ $search }}">
+            <input type="text" name="search" class="form-control"
+                placeholder="Cari nama atau kode peminjaman..."
+                value="{{ $search }}" autofocus>
 
                 <button type="submit" class="btn btn-primary">
                     <i class="bi bi-search"></i>
@@ -148,7 +149,7 @@
 
                     <tr>
                         <td class="ps-3">
-                            {{ $loans->firstItem() + $loop->index }}
+                            @formatNumber($loans->firstItem() + $loop->index)
                         </td>
 
                         <td>
@@ -165,19 +166,19 @@
 
                         <td class="text-center">
                             <span class="badge text-bg-primary rounded-pill">
-                                {{ $totalIssued }}
+                               @formatNumber($totalIssued)
                             </span>
                         </td>
 
                         <td class="text-center">
                             <span class="badge text-bg-success rounded-pill">
-                                {{ $totalReturned }}
+                               @formatNumber($totalReturned)
                             </span>
                         </td>
 
                         <td class="text-center">
                             <span class="badge text-bg-warning rounded-pill">
-                                {{ $remaining }}
+                                @formatNumber($remaining)
                             </span>
                         </td>
 
@@ -246,9 +247,9 @@
     <div class="card-footer bg-body d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
 
         <small class="text-secondary">
-            Menampilkan {{ $loans->firstItem() ?? 0 }}
-            sampai {{ $loans->lastItem() ?? 0 }}
-            dari {{ $loans->total() }} transaksi
+            Menampilkan @formatNumber($loans->firstItem() ?? 0)
+            sampai @formatNumber($loans->lastItem() ?? 0)
+            dari @formatNumber($loans->total()) transaksi
         </small>
 
         {{ $loans->links('pagination::bootstrap-5') }}

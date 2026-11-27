@@ -93,7 +93,7 @@
         <p class="text-secondary mb-0">
             <i class="bi bi-calendar3 me-1"></i>
             Pengajuan dibuat pada
-            {{ $loan->created_at->format('d-m-Y H:i') }}
+            @formatDateTime($loan->created_at)
         </p>
     </div>
 
@@ -219,7 +219,7 @@
                 </label>
                 <div class="fw-semibold">
                     <i class="bi bi-calendar3 text-secondary me-1"></i>
-                    {{ $loan->loan_date->format('d-m-Y') }}
+                    @formatDate($loan->loan_date)
                 </div>
             </div>
 
@@ -229,7 +229,7 @@
                 </label>
                 <div class="fw-semibold">
                     <i class="bi bi-calendar-check text-secondary me-1"></i>
-                    {{ $loan->planned_return_date->format('d-m-Y') }}
+                    @formatDate($loan->planned_return_date)
                 </div>
             </div>
 

@@ -198,7 +198,7 @@ $nextIndex = count($oldItems) > 0
                         <h6 class="fw-bold mb-0">
                             <span class="badge text-bg-primary me-2">
                                 <span class="row-number">
-                                    {{ $loop->iteration }}
+                                    @formatNumber($loop->iteration)
                                 </span>
                             </span>
 
@@ -224,8 +224,8 @@ $nextIndex = count($oldItems) > 0
                                 <span class="text-danger">*</span>
                             </label>
 
-                            <select name="items[{{ $index }}][item_id]" class="form-select item-select @error("
-                                items.$index.item_id") is-invalid @enderror" required>
+                            <select name="items[{{ $index }}][item_id]" autofocus
+                                class="form-select item-select @error(" items.$index.item_id") is-invalid @enderror" required>
 
                                 <option value="">
                                     -- Pilih Barang --
@@ -266,7 +266,9 @@ $nextIndex = count($oldItems) > 0
                             </label>
 
                             <input type="number" name="items[{{ $index }}][quantity_requested]"
-                                value="{{ $oldItem['quantity_requested'] ?? 1 }}" min="1" required
+                                value="{{ $oldItem['quantity_requested'] ?? 1 }}"
+                                min="1" required
+                                placeholder="Masukkan jumlah barang"
                                 class="form-control quantity-input @error(" items.$index.quantity_requested") is-invalid
                                 @enderror">
 
@@ -414,9 +416,10 @@ $nextIndex = count($oldItems) > 0
                     <span class="text-danger">*</span>
                 </label>
 
-                <input type="number" name="items[__INDEX__][quantity_requested]" value="1" min="1" required
+                <input type="number" name="items[__INDEX__][quantity_requested]"
+                    value="1" min="1" required
+                    placeholder="Masukkan jumlah barang"
                     class="form-control quantity-input">
-
             </div>
 
         </div>
@@ -437,6 +440,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const container = document.getElementById('item-container');
     const addButton = document.getElementById('add-item');
     const template = document.getElementById('item-template');
+    const numberFormatter = new Intl.NumberFormat('id-ID');
 
     let nextIndex = {{$nextIndex}};
 
@@ -449,7 +453,8 @@ function updateRows() {
     const rows = container.querySelectorAll('.item-row');
 
     rows.forEach((row, index) => {
-        row.querySelector('.row-number').textContent = index + 1;
+        row.querySelector('.row-number').textContent =
+            numberFormatter.format(index + 1);
 
         const select = row.querySelector('.item-select');
         const quantityInput = row.querySelector('.quantity-input');
@@ -460,7 +465,8 @@ function updateRows() {
         if (select.value) {
             const stock = Number(selectedOption.dataset.stock);
 
-            stockInfo.textContent = `Stok tersedia: ${stock} unit`;
+            stockInfo.textContent =
+                `Stok tersedia: ${numberFormatter.format(stock)} unit`;
             quantityInput.max = stock;
         } else {
             stockInfo.textContent = 'Pilih barang untuk melihat stok tersedia.';

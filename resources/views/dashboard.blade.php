@@ -32,7 +32,7 @@
     <div class="col-lg-3 col-6">
         <div class="small-box text-bg-primary">
             <div class="inner">
-                <h3>{{ $totalLoans }}</h3>
+                <h3>@formatNumber($totalLoans)</h3>
                 <p>Total Peminjaman</p>
             </div>
 
@@ -51,7 +51,7 @@
     <div class="col-lg-3 col-6">
         <div class="small-box text-bg-warning">
             <div class="inner">
-                <h3>{{ $pendingLoans }}</h3>
+                <h3>@formatNumber($pendingLoans)</h3>
                 <p>Menunggu Persetujuan</p>
             </div>
 
@@ -70,7 +70,7 @@
     <div class="col-lg-3 col-6">
         <div class="small-box text-bg-info">
             <div class="inner">
-                <h3>{{ $activeLoans }}</h3>
+                <h3>@formatNumber($activeLoans)</h3>
                 <p>Sedang Dipinjam</p>
             </div>
 
@@ -89,7 +89,7 @@
     <div class="col-lg-3 col-6">
         <div class="small-box text-bg-success">
             <div class="inner">
-                <h3>{{ $returnedLoans }}</h3>
+                <h3>@formatNumber($returnedLoans)</h3>
                 <p>Sudah Dikembalikan</p>
             </div>
 
@@ -169,18 +169,18 @@
                         @endphp
 
                         <tr>
-                            <td>{{ $loop->iteration }}</td>
+                            <td>@formatNumber($loop->iteration)</td>
 
                             <td>
                                 <strong>{{ $loan->loan_code }}</strong>
                             </td>
 
                             <td>
-                                {{ $loan->loan_date->format('d-m-Y') }}
+                                @formatDate($loan->loan_date)
                             </td>
 
                             <td>
-                                {{ $loan->details_count }} jenis barang
+                                @formatNumber($loan->details_count) jenis barang
                             </td>
 
                             <td>

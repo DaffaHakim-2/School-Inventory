@@ -34,10 +34,21 @@ class IndexActivityLogRequest extends FormRequest
                 Rule::in([
                     'loan_approved',
                     'loan_rejected',
+                    'loan_created',
+                    'loan_updated',
+                    'loan_deleted',
                     'loan_issued',
                     'loan_returned',
+
                     'category_created',
+                    'category_deleted',
+                    'category_restored',
+
                     'item_created',
+                    'item_deleted',
+                    'item_restored',
+                    'stock_adjusted',
+                    
                     'user_created',
                     'user_updated',
                     'user_password_reset',

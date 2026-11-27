@@ -1,28 +1,30 @@
 <?php
 
+use Illuminate\Support\Facades\Route;
+
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\LoanController;
-
-use Illuminate\Support\Facades\Route;
-
-use App\Http\Controllers\AdminLoanController;
-use App\Http\Controllers\AdminReturnController;
-use App\Http\Controllers\AdminDashboardController;
-use App\Http\Controllers\ActivityLogController;
-
-use App\Http\Controllers\UserDashboardController;
 use App\Http\Controllers\UserController;
 
-// Halaman utama
+use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\AdminLoanController;
+use App\Http\Controllers\AdminReturnController;
+use App\Http\Controllers\ActivityLogController;
+use App\Http\Controllers\UserDashboardController;
+
+
+// HALAMAN UTAMA
+
 Route::get('/', function () {
     return auth()->check()
         ? redirect()->route('dashboard')
         : redirect()->route('login');
 });
 
-// Dashboard pengarah berdasarkan role
+//  DASHBOARD PENGARAH BERDASARKAN ROLE
+
 Route::get('/dashboard', function () {
     if (auth()->user()->role === 'admin') {
         return redirect()->route('admin.dashboard');
@@ -31,27 +33,57 @@ Route::get('/dashboard', function () {
     return redirect()->route('user.dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
-// Route khusus Admin
+// ROUTE KHUSUS ADMIN
+
 Route::middleware(['auth', 'verified', 'role:admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
 
-        //Dashboard Admin
-        Route::get('/dashboard', [AdminDashboardController::class, 'index'])
+        // DASHBOARD
+
+        Route::get('dashboard', [AdminDashboardController::class, 'index'])
             ->name('dashboard');
 
-        // CRUD Kategori
+        // KATEGORI
+
+        Route::get('categories/trashed', [CategoryController::class, 'trashed'])
+            ->name('categories.trashed');
+
+        Route::patch('categories/{category}/restore', [CategoryController::class, 'restore'])
+            ->name('categories.restore');
+
         Route::resource('categories', CategoryController::class);
 
-        // Penyesuaian stok barang
-        Route::post(
-            'items/{item}/adjust-stock',
-            [ItemController::class, 'adjustStock']
-        )->name('items.adjust-stock');
+        // BARANG
 
-        
-        // Pengelolaan pengajuan peminjaman
+        Route::get('items/trashed', [ItemController::class, 'trashed'])
+            ->name('items.trashed');
+
+        Route::patch('items/{item}/restore', [ItemController::class, 'restore'])
+            ->name('items.restore');
+
+        Route::post('items/{item}/adjust-stock', [ItemController::class, 'adjustStock'])
+            ->name('items.adjust-stock');
+
+        Route::resource('items', ItemController::class);
+
+        // PENGGUNA
+
+        Route::get('users/trashed', [UserController::class, 'trashed'])
+            ->name('users.trashed');
+
+        Route::patch('users/{user}/restore', [UserController::class, 'restore'])
+            ->name('users.restore');
+
+        Route::resource('users', UserController::class);
+
+        Route::put('users/{user}/reset-password', [UserController::class, 'resetPassword'])
+            ->name('users.reset-password');
+
+
+        // PEMINJAMAN
+
         Route::get('loans', [AdminLoanController::class, 'index'])
             ->name('loans.index');
 
@@ -67,53 +99,48 @@ Route::middleware(['auth', 'verified', 'role:admin'])
         Route::post('loans/{loan}/issue', [AdminLoanController::class, 'issue'])
             ->name('loans.issue');
 
-        // Daftar pengembalian
+        // PENGEMBALIAN
+
         Route::get('returns', [AdminReturnController::class, 'index'])
             ->name('returns.index');
-            
-        // Riwayat aktivitas sistem
-        Route::get('activity-logs', [ActivityLogController::class, 'index'])
-            ->name('activity-logs.index');
-        
-        // Manajemen Pengguna
-        Route::resource('users', UserController::class);
 
-        // Reset password pengguna
-        Route::put('users/{user}/reset-password', [UserController::class, 'resetPassword'])
-            ->name('users.reset-password');
-            
-        // Proses pencatatan pengembalian
         Route::post('loans/{loan}/returns', [AdminReturnController::class, 'store'])
             ->name('loans.returns.store');
 
-        // CRUD Barang
-        Route::resource('items', ItemController::class);
+        // LOG AKTIVITAS
+        Route::get('activity-logs', [ActivityLogController::class, 'index'])
+            ->name('activity-logs.index');
     });
 
-// Route khusus User
+// ROUTE KHUSUS USER
+
 Route::middleware(['auth', 'verified', 'role:user'])
     ->prefix('user')
     ->name('user.')
     ->group(function () {
 
-        Route::get('/dashboard', [UserDashboardController::class, 'index'])
+        // DASHBOARD
+
+        Route::get('dashboard', [UserDashboardController::class, 'index'])
             ->name('dashboard');
 
-        // Pengajuan dan riwayat peminjaman User
-        Route::get('/loans', [LoanController::class, 'index'])
+        // PEMINJAMAN
+
+        Route::get('loans', [LoanController::class, 'index'])
             ->name('loans.index');
 
-        Route::get('/loans/create', [LoanController::class, 'create'])
+        Route::get('loans/create', [LoanController::class, 'create'])
             ->name('loans.create');
 
-        Route::post('/loans', [LoanController::class, 'store'])
+        Route::post('loans', [LoanController::class, 'store'])
             ->name('loans.store');
 
-        Route::get('/loans/{loan}', [LoanController::class, 'show'])
+        Route::get('loans/{loan}', [LoanController::class, 'show'])
             ->name('loans.show');
     });
 
-// Route Profile
+// ROUTE PROFILE
+
 Route::middleware('auth')->group(function () {
 
     Route::get('/profile', [ProfileController::class, 'edit'])
@@ -125,5 +152,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])
         ->name('profile.destroy');
 });
+
+// ROUTE AUTENTIKASI LARAVEL BREEZE
 
 require __DIR__ . '/auth.php';

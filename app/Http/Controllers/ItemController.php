@@ -4,11 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreItemRequest;
 use App\Http\Requests\UpdateItemRequest;
+use App\Http\Requests\AdjustItemStockRequest;
+use App\Http\Requests\IndexTrashedItemRequest;
+
 use App\Models\Category;
 use App\Models\Item;
 use App\Models\ItemMovement;
 use App\Models\ActivityLog;
-use App\Http\Requests\AdjustItemStockRequest;
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -137,38 +139,111 @@ public function store(StoreItemRequest $request): RedirectResponse
     }
 
     /**
-     * Menghapus barang menggunakan Soft Delete.
+     * Menghapus barang 
      */
     public function destroy(Item $item): RedirectResponse
     {
-        $item->delete();
+        return DB::transaction(function () use ($item) {
 
-        return redirect()
-            ->route('admin.items.index')
-            ->with('success', 'Barang berhasil dihapus.');
+            // Simpan informasi barang sebelum dihapus.
+            $itemName = $item->name;
+            $itemCode = $item->code;
+
+            // Soft Delete barang.
+            $item->delete();
+
+            // Catat aktivitas penghapusan.
+            ActivityLog::create([
+                'user_id' => auth()->id(),
+                'action_type' => 'item_deleted',
+                'description' => "Admin menghapus barang {$itemName} dengan kode {$itemCode}.",
+                'created_at' => now(),
+            ]);
+
+            return redirect()
+                ->route('admin.items.index')
+                ->with('success', 'Barang berhasil dihapus.');
+        });
+    }
+    /**
+     * Menampilkan daftar barang terhapus.
+     */
+    public function trashed(IndexTrashedItemRequest $request): View
+    {
+        $query = Item::onlyTrashed()
+            ->with('category');
+
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('code', 'like', "%{$search}%");
+            });
+        }
+
+        $items = $query
+            ->latest('deleted_at')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('admin.items.trashed', compact('items'));
+    }
+    /**
+     * Memulihkan barang yang sudah dihapus.
+     */
+    public function restore(string $item): RedirectResponse
+    {
+        return DB::transaction(function () use ($item) {
+
+            $item = Item::onlyTrashed()
+                ->whereKey($item)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $item->restore();
+
+            ActivityLog::create([
+                'user_id' => auth()->id(),
+                'action_type' => 'item_restored',
+                'description' => 'Admin memulihkan barang '
+                    . $item->name
+                    . ' dengan kode '
+                    . $item->code
+                    . '.',
+                'created_at' => now(),
+            ]);
+
+            return redirect()
+                ->route('admin.items.trashed')
+                ->with('success', 'Barang berhasil dipulihkan.');
+        });
     }
     /**
          * Menyesuaikan stok barang.
      */
-    public function adjustStock(
-        AdjustItemStockRequest $request,
-        Item $item
-    ): RedirectResponse {
-        $data = $request->validated();
+/**
+ * Menyesuaikan stok barang.
+ */
+public function adjustStock(
+    AdjustItemStockRequest $request,
+    Item $item
+): RedirectResponse {
+    $data = $request->validated();
 
-        // stock_in hanya diperbolehkan untuk penambahan stok.
-        if (
-            $data['movement_type'] === 'stock_in' &&
-            $data['direction'] !== 'increase'
-        ) {
-            throw ValidationException::withMessages([
-                'movement_type' => 'Stok masuk hanya dapat digunakan untuk menambah stok.',
-            ]);
-        }
+    // stock_in hanya diperbolehkan untuk penambahan stok.
+    if (
+        $data['movement_type'] === 'stock_in' &&
+        $data['direction'] !== 'increase'
+    ) {
+        throw ValidationException::withMessages([
+            'movement_type' => 'Stok masuk hanya dapat digunakan untuk menambah stok.',
+        ]);
+    }
 
     DB::transaction(function () use ($data, $item) {
 
-        // Mengunci baris barang selama transaksi berlangsung.
+        // Mengunci barang selama transaksi berlangsung.
         $lockedItem = Item::whereKey($item->id)
             ->lockForUpdate()
             ->firstOrFail();
@@ -181,12 +256,13 @@ public function store(StoreItemRequest $request): RedirectResponse
             $stockAfter = $stockBefore + $quantity;
             $movementQuantity = $quantity;
 
-            // Batas maksimum unsigned integer pada kolom stock.
             if ($stockAfter > 2147483647) {
                 throw ValidationException::withMessages([
                     'quantity' => 'Jumlah stok melebihi kapasitas maksimum.',
                 ]);
             }
+
+            $activityDescription = "Admin menambahkan {$quantity} unit barang {$lockedItem->name}. Stok sebelumnya {$stockBefore}, sekarang {$stockAfter}.";
         } else {
             $stockAfter = $stockBefore - $quantity;
             $movementQuantity = -$quantity;
@@ -196,6 +272,8 @@ public function store(StoreItemRequest $request): RedirectResponse
                     'quantity' => 'Stok tidak mencukupi untuk pengurangan tersebut.',
                 ]);
             }
+
+            $activityDescription = "Admin mengurangi {$quantity} unit barang {$lockedItem->name}. Stok sebelumnya {$stockBefore}, sekarang {$stockAfter}.";
         }
 
         // Memperbarui stok barang.
@@ -212,6 +290,14 @@ public function store(StoreItemRequest $request): RedirectResponse
             'stock_before' => $stockBefore,
             'stock_after' => $stockAfter,
             'description' => $data['description'],
+            'created_at' => now(),
+        ]);
+
+        // Mencatat aktivitas penyesuaian stok.
+        ActivityLog::create([
+            'user_id' => auth()->id(),
+            'action_type' => 'stock_adjusted',
+            'description' => $activityDescription,
             'created_at' => now(),
         ]);
     });

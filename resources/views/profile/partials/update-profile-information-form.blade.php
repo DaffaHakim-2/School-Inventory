@@ -62,6 +62,7 @@
                 name="first_name"
                 id="first_name"
                 class="form-control @error('first_name') is-invalid @enderror"
+                placeholder="Masukkan nama depan"
                 value="{{ old('first_name', $user->first_name) }}"
                 maxlength="100"
                 required
@@ -82,6 +83,7 @@
                 name="last_name"
                 id="last_name"
                 class="form-control @error('last_name') is-invalid @enderror"
+                placeholder="Masukkan nama belakang"
                 value="{{ old('last_name', $user->last_name) }}"
                 maxlength="100"
                 required
@@ -105,6 +107,7 @@
             id="email"
             class="form-control @error('email') is-invalid @enderror"
             value="{{ old('email', $user->email) }}"
+            placeholder="Contoh: nama@email.com"
             required
         >
 

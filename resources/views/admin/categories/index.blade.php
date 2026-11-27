@@ -23,10 +23,15 @@
                         </p>
                     </div>
 
-                    <div class="mt-3 mt-md-0">
-                        <a href="{{ route('admin.categories.create') }}" class="btn btn-primary">
-                            <i class="bi bi-plus-lg me-1"></i>
-                            Tambah Kategori
+                    <div class="d-flex gap-2">
+                        <a href="{{ route('admin.categories.trashed') }}"
+                           class="btn btn-outline-danger">
+                            <i class="bi bi-trash"></i> Data Terhapus
+                        </a>
+
+                        <a href="{{ route('admin.categories.create') }}"
+                           class="btn btn-primary">
+                            <i class="bi bi-plus-circle"></i> Tambah Kategori
                         </a>
                     </div>
                 </div>
@@ -71,7 +76,7 @@
             </div>
 
             <span class="badge text-bg-secondary">
-                {{ $categories->total() }} Kategori
+                @formatNumber($categories->total()) Kategori
             </span>
         </div>
     </div>
@@ -89,7 +94,7 @@
                         </span>
 
                         <input type="text" name="search" value="{{ request('search') }}" class="form-control"
-                            placeholder="Cari nama kategori...">
+                            placeholder="Cari nama kategori..." autofocus>
                     </div>
                 </div>
 
@@ -128,7 +133,7 @@
                     @forelse ($categories as $category)
                     <tr>
                         <td class="text-center">
-                            {{ $categories->firstItem() + $loop->index }}
+                            @formatNumber($categories->firstItem() + $loop->index)
                         </td>
 
                         <td>
@@ -155,7 +160,7 @@
                         <td class="text-center">
                             <span class="badge text-bg-info">
                                 <i class="bi bi-box-seam me-1"></i>
-                                {{ $category->items_count }} Barang
+                                @formatNumber($category->items_count) Barang
                             </span>
                         </td>
 
