@@ -2,7 +2,14 @@
 
 @section('title', 'Manajemen Pengguna')
 @section('page-heading', 'Manajemen Pengguna')
-
+@section('breadcrumbs')
+    <li class="breadcrumb-item">
+        <a href="{{ route('admin.dashboard') }}">Dashboard</a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">
+        Pengguna
+    </li>
+@endsection
 @section('content')
 
 {{-- Header halaman --}}

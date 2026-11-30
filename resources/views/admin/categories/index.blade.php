@@ -3,6 +3,15 @@
 @section('title', 'Manajemen Kategori')
 @section('page-heading', 'Manajemen Kategori')
 
+@section('breadcrumbs')
+    <li class="breadcrumb-item">
+        <a href="{{ route('admin.dashboard') }}">Dashboard</a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">
+        Kategori
+    </li>
+@endsection
+
 @section('content')
 
 <!-- Header Halaman -->

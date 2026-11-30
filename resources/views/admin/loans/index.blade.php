@@ -2,6 +2,14 @@
 
 @section('title', 'Pengelolaan Peminjaman')
 @section('page-heading', 'Pengelolaan Peminjaman')
+@section('breadcrumbs')
+    <li class="breadcrumb-item">
+        <a href="{{ route('admin.dashboard') }}">Dashboard</a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">
+        Peminjaman
+    </li>
+@endsection
 
 @section('content')
 

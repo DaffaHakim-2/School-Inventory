@@ -10,7 +10,17 @@
     </p>
 </div>
 @endsection
-
+@section('breadcrumbs')
+    <li class="breadcrumb-item">
+        <a href="{{ route('admin.dashboard') }}">Dashboard</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a href="{{ route('admin.items.index') }}">Data Barang</a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">
+        Detail Barang
+    </li>
+@endsection
 @section('content')
 
 {{-- Notifikasi --}}

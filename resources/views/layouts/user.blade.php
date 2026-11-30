@@ -232,15 +232,25 @@
 
         <!-- KONTEN UTAMA -->
         <main class="app-main">
-
             <!-- Judul Halaman -->
             <div class="app-content-header">
                 <div class="container-fluid">
 
-                    <h3 class="mb-0">
-                        @yield('page-heading', 'Dashboard User')
-                    </h3>
+                    <div class="row align-items-center">
+                        <div class="col-sm-6">
+                            <h3 class="mb-0">
+                                @yield('page-heading', 'Dashboard User')
+                            </h3>
+                        </div>
 
+                        @hasSection('breadcrumbs')
+                            <div class="col-sm-6">
+                                <ol class="breadcrumb float-sm-end mb-0">
+                                    @yield('breadcrumbs')
+                                </ol>
+                            </div>
+                        @endif
+                    </div>
                 </div>
             </div>
 

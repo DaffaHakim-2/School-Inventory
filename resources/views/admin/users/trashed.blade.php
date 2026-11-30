@@ -3,7 +3,17 @@
 
 @section('title', 'Data Pengguna Terhapus')
 @section('page-heading', 'Data Pengguna Terhapus')
-
+@section('breadcrumbs')
+    <li class="breadcrumb-item">
+        <a href="{{ route('admin.dashboard') }}">Dashboard</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a href="{{ route('admin.users.index') }}">Pengguna</a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">
+        Data Pengguna Terhapus
+    </li>
+@endsection
 @section('content')
 
 {{-- Header halaman --}}

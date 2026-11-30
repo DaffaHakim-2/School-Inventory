@@ -11,6 +11,19 @@
 </div>
 @endsection
 
+@section('breadcrumbs')
+    <li class="breadcrumb-item">
+        <a href="{{ route('admin.dashboard') }}">Dashboard</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a href="{{ route('admin.items.index') }}">Data Barang</a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">
+        Barang Terhapus
+    </li>
+@endsection
+
+
 @section('content')
 <div class="container-fluid">
 

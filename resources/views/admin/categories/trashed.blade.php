@@ -1,6 +1,17 @@
 @extends('layouts.admin')
 
 @section('title', 'Kategori Terhapus')
+@section('breadcrumbs')
+    <li class="breadcrumb-item">
+        <a href="{{ route('admin.dashboard') }}">Dashboard</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a href="{{ route('admin.categories.index') }}">Kategori</a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">
+        Kategori Terhapus
+    </li>
+@endsection
 
 @section('content')
 <div class="container-fluid">

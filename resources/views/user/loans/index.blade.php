@@ -3,7 +3,14 @@
 @section('title', 'Riwayat Peminjaman')
 
 @section('page-heading', 'Riwayat Peminjaman')
-
+@section('breadcrumbs')
+    <li class="breadcrumb-item">
+        <a href="{{ route('user.dashboard') }}">Dashboard</a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">
+        Riwayat Peminjaman
+    </li>
+@endsection
 @section('content')
 
 @php

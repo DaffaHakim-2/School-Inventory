@@ -2,6 +2,17 @@
 
 @section('title', 'Edit Pengguna')
 @section('page-heading', 'Edit Pengguna')
+@section('breadcrumbs')
+    <li class="breadcrumb-item">
+        <a href="{{ route('admin.dashboard') }}">Dashboard</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a href="{{ route('admin.users.index') }}">Pengguna</a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">
+        Edit Pengguna
+    </li>
+@endsection
 
 @section('content')
 <div class="container-fluid">

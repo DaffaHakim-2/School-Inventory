@@ -4,6 +4,17 @@
 @section('title', 'Detail Peminjaman')
 
 @section('page-heading', 'Detail Peminjaman')
+@section('breadcrumbs')
+    <li class="breadcrumb-item">
+        <a href="{{ route('user.dashboard') }}">Dashboard</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a href="{{ route('user.loans.index') }}">Riwayat Peminjaman</a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">
+        Detail Peminjaman
+    </li>
+@endsection
 
 @section('content')
 

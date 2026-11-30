@@ -2,6 +2,17 @@
 
 @section('title', 'Tambah Pengguna')
 @section('page-heading', 'Tambah Pengguna')
+@section('breadcrumbs')
+    <li class="breadcrumb-item">
+        <a href="{{ route('admin.dashboard') }}">Dashboard</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a href="{{ route('admin.users.index') }}">Pengguna</a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">
+        Tambah Pengguna
+    </li>
+@endsection
 
 @section('content')
 <div class="container-fluid">
