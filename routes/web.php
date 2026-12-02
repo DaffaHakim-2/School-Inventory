@@ -11,6 +11,8 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminLoanController;
 use App\Http\Controllers\AdminReturnController;
+use App\Http\Controllers\AdminReportController;
+
 use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\UserDashboardController;
 
@@ -107,11 +109,30 @@ Route::middleware(['auth', 'verified', 'role:admin'])
         Route::post('loans/{loan}/returns', [AdminReturnController::class, 'store'])
             ->name('loans.returns.store');
 
+        // LAPORAN
+        Route::get('reports', [AdminReportController::class, 'index'])
+            ->name('reports.index');
+
+        Route::get('reports/loans/pdf', [AdminReportController::class, 'loansPdf'])
+            ->name('reports.loans.pdf');
+
+        Route::get('reports/returns/pdf', [AdminReportController::class, 'returnsPdf'])
+            ->name('reports.returns.pdf');
+
+        Route::get('reports/stock-in/pdf', [AdminReportController::class, 'stockInPdf'])
+            ->name('reports.stock-in.pdf');
+
+        Route::get('reports/stock-out/pdf', [AdminReportController::class, 'stockOutPdf'])
+            ->name('reports.stock-out.pdf');
+
+        Route::get('reports/damaged/pdf', [AdminReportController::class, 'damagedPdf'])
+            ->name('reports.damaged.pdf');
+
         // LOG AKTIVITAS
         Route::get('activity-logs', [ActivityLogController::class, 'index'])
             ->name('activity-logs.index');
     });
-
+ 
 // ROUTE KHUSUS USER
 
 Route::middleware(['auth', 'verified', 'role:user'])

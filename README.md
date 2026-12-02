@@ -10,6 +10,7 @@ Aplikasi ini dikembangkan menggunakan Laravel 11 dengan dua jenis pengguna, yait
 - [Fitur Aplikasi](#fitur-aplikasi)
 - [Teknologi yang Digunakan](#teknologi-yang-digunakan)
 - [Persyaratan Sistem](#persyaratan-sistem)
+- [Dokumen Pra-Produksi](#dokumen-pra-produksi)
 - [Instalasi](#instalasi)
 - [Konfigurasi Database](#konfigurasi-database)
 - [Menjalankan Aplikasi](#menjalankan-aplikasi)
@@ -109,6 +110,10 @@ Pastikan perangkat telah memiliki:
 - Web browser.
 
 Aplikasi ini dikembangkan menggunakan Laragon sebagai lingkungan pengembangan lokal.
+
+## Dokumen Pra-Produksi
+
+Gunakan [PREPRODUCTION.md](PREPRODUCTION.md) sebagai checklist konfigurasi, pengujian, deploy, dan persetujuan sebelum aplikasi dipasang di staging atau produksi.
 
 ## Instalasi
 

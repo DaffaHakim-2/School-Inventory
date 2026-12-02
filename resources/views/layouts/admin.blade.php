@@ -245,6 +245,18 @@
                             </a>
                         </li>
 
+                        <!-- Laporan -->
+                        <li class="nav-header">LAPORAN</li>
+
+                        <li class="nav-item">
+                            <a href="{{ route('admin.reports.index') }}"
+                                class="nav-link {{ request()->routeIs('admin.reports.*') ? 'active' : '' }}">
+
+                                <i class="nav-icon bi bi-file-earmark-pdf"></i>
+                                <p>Laporan</p>
+                            </a>
+                        </li>
+
                         <!-- Manajemen Akun User -->
                         <li class="nav-header">LAINNYA</li>
 
