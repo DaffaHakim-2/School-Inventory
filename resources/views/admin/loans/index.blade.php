@@ -90,7 +90,8 @@ $statusColors = [
 <div class="card shadow-sm">
 
     <div class="card-header py-3">
-        <div class="d-flex justify-content-between align-items-center">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+
             <div>
                 <h5 class="card-title fw-bold mb-1">
                     <i class="bi bi-list-ul me-2 text-primary"></i>
@@ -102,13 +103,48 @@ $statusColors = [
                 </small>
             </div>
 
-            <span class="badge text-bg-secondary">
-                <i class="bi bi-table me-1"></i>
-                Data Peminjaman
-            </span>
+            <!-- Filter Status Peminjaman -->
+            <form action="{{ route('admin.loans.index') }}"
+                method="GET"
+                class="d-flex flex-wrap align-items-end gap-2">
+
+                <div>
+                    <label for="status" class="form-label mb-1">
+                        Filter Status
+                    </label>
+
+                    <select name="status"
+                            id="status"
+                            class="form-select form-select-sm">
+
+                        <option value="" {{ ($status ?? '') === '' ? 'selected' : '' }}>
+                            Semua Peminjaman
+                        </option>
+
+                        <option value="pending" {{ ($status ?? '') === 'pending' ? 'selected' : '' }}>
+                            Menunggu Konfirmasi
+                        </option>
+
+                        <option value="returned" {{ ($status ?? '') === 'returned' ? 'selected' : '' }}>
+                            Sudah Dikembalikan
+                        </option>
+
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-sm btn-primary">
+                    <i class="bi bi-funnel me-1"></i>
+                    Filter
+                </button>
+
+                <a href="{{ route('admin.loans.index') }}"
+                class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i>
+                    Reset
+                </a>
+            </form>
         </div>
     </div>
-
     <div class="card-body p-0">
 
         @if ($loans->isEmpty())
@@ -138,6 +174,7 @@ $statusColors = [
                         <th>Tanggal Peminjaman</th>
                         <th class="text-center">Jenis Barang</th>
                         <th class="text-center">Status</th>
+                        <th class="text-center">Informasi Pengembalian</th>
                         <th class="text-center">Aksi</th>
                     </tr>
                 </thead>
@@ -187,6 +224,66 @@ $statusColors = [
                             </span>
                         </td>
 
+                        <td class="text-center">
+                            @if ($loan->status === 'returned')
+
+                                @php
+                                    // Total barang yang benar-benar diserahkan.
+                                    $totalIssued = $loan->details->sum('quantity_issued');
+
+                                    // Total seluruh barang yang sudah dikembalikan.
+                                    $totalReturned = $loan->details->sum(function ($detail) {
+                                        return $detail->returnDetails->sum('quantity_returned');
+                                    });
+
+                                    // Mengambil tanggal pengembalian paling akhir.
+                                    $lastReturnDate = $loan->details
+                                        ->flatMap(function ($detail) {
+                                            return $detail->returnDetails;
+                                        })
+                                        ->map(function ($returnDetail) {
+                                            return $returnDetail->itemReturn?->return_date;
+                                        })
+                                        ->filter()
+                                        ->max();
+
+                                @endphp
+
+                                @if ($totalIssued > 0 && $totalReturned >= $totalIssued && $lastReturnDate)
+
+                                    @if ($loan->planned_return_date &&
+                                        \Carbon\Carbon::parse($lastReturnDate)->startOfDay()
+                                            ->gt($loan->planned_return_date->copy()->startOfDay()))
+                                    @php
+                                        $lateDays = (int) $loan->planned_return_date
+                                            ->startOfDay()
+                                            ->diffInDays(
+                                                \Carbon\Carbon::parse($lastReturnDate)->startOfDay()
+                                            );
+                                    @endphp
+                                        <span class="badge text-bg-danger">
+                                            <i class="bi bi-exclamation-triangle me-1"></i>
+                                            Terlambat dikembalikan
+                                            @formatNumber($lateDays) hari
+                                        </span>
+
+                                    @else
+
+                                        <span class="badge text-bg-success">
+                                            <i class="bi bi-check-circle me-1"></i>
+                                            Tepat waktu
+                                        </span>
+
+                                    @endif
+
+                                @else
+                                    <span class="text-body-secondary">-</span>
+                                @endif
+
+                            @else
+                                <span class="text-body-secondary">-</span>
+                            @endif
+                        </td>
                         <td class="text-center">
                             <a href="{{ route('admin.loans.show', $loan) }}" class="btn btn-sm btn-outline-primary">
 

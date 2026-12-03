@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ApproveLoanRequest;
 use App\Http\Requests\RejectLoanRequest;
 use App\Http\Requests\IssueLoanRequest;
+use App\Http\Requests\IndexLoanRequest;
 
 use App\Models\ActivityLog;
 use App\Models\Item;
@@ -19,22 +20,36 @@ use Illuminate\View\View;
 class AdminLoanController extends Controller
 {
     /**
-     * Menampilkan seluruh pengajuan peminjaman.
+     * Menampilkan daftar pengajuan peminjaman
+     * dengan filter status dan informasi pengembalian.
      */
-    public function index(): View
+    public function index(IndexLoanRequest $request): View
     {
-        $loans = Loan::with('user')
-            ->withCount('details')
+        $validated = $request->validated();
+
+        $status = $validated['status'] ?? null;
+
+        $query = Loan::with([
+            'user',
+            'details.returnDetails.itemReturn',
+        ])
+            ->withCount('details');
+
+        // Terapkan filter jika status dipilih.
+        if ($status !== null) {
+            $query->where('status', $status);
+        }
+
+        $loans = $query
             ->latest()
-            ->paginate(10);
+            ->paginate(10)
+            ->withQueryString();
 
-        return view('admin.loans.index', compact('loans'));
+        return view('admin.loans.index', compact(
+            'loans',
+            'status'
+        ));
     }
-
-    /**
-     * Menampilkan detail pengajuan peminjaman.
-     */
-
 /**
  * Menampilkan detail pengajuan peminjaman beserta riwayat pengembalian.
  */
