@@ -1,7 +1,7 @@
-
 import 'bootstrap';
 import 'admin-lte';
 import Swal from 'sweetalert2';
+import './admin-dashboard';
 
 // ======================================
 // PENGATURAN LIGHT MODE DAN DARK MODE
